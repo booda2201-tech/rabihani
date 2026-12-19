@@ -1,0 +1,191 @@
+{
+  "now": "2026-11-23T14:11:28.275370+00:00",
+  "planned": [
+    {
+      "label": "يوم واحد",
+      "product": "Xiaomi Redmi 14C 128GB",
+      "category": "هواتف ذكية",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-24T14:10:57Z",
+      "startPoints": 100,
+      "limited": 8450
+    },
+    {
+      "label": "ثلاثة أيام",
+      "product": "Tornado Toaster",
+      "category": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-26T14:10:57Z",
+      "startPoints": 150,
+      "limited": 1950
+    },
+    {
+      "label": "أسبوع",
+      "product": "Fresh Stand Fan",
+      "category": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-30T14:10:57Z",
+      "startPoints": 200,
+      "limited": 2340
+    },
+    {
+      "label": "أسبوعين",
+      "product": "Apple AirPods Max 2",
+      "category": "إلكترونيات",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-12-07T14:10:57Z",
+      "startPoints": 180,
+      "limited": 45499
+    },
+    {
+      "label": "شهر",
+      "product": "Samsung Galaxy A36 5G 128GB",
+      "category": "هواتف ذكية",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-12-23T14:10:57Z",
+      "startPoints": 250,
+      "limited": 24700
+    },
+    {
+      "label": "يبدأ بعد ساعة",
+      "product": "Philips TAT3559",
+      "category": "إلكترونيات",
+      "startTime": "2026-11-23T15:11:27Z",
+      "endTime": "2026-11-28T15:11:27Z",
+      "startPoints": 120,
+      "limited": 1429
+    }
+  ],
+  "created_auctions": [
+    {
+      "id": 146,
+      "name": "Xiaomi Redmi 14C 128GB",
+      "productId": 7,
+      "categoryId": 2,
+      "categoryName": null,
+      "countryId": 3,
+      "startPoints": 100,
+      "limited": 8450,
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-24T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 147,
+      "name": "Tornado Toaster",
+      "productId": 61,
+      "categoryId": 4,
+      "categoryName": null,
+      "countryId": 3,
+      "startPoints": 150,
+      "limited": 1950,
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-26T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 148,
+      "name": "Fresh Stand Fan",
+      "productId": 54,
+      "categoryId": 4,
+      "categoryName": null,
+      "countryId": 3,
+      "startPoints": 200,
+      "limited": 2340,
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-30T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 149,
+      "name": "Apple AirPods Max 2",
+      "productId": 42,
+      "categoryId": 1,
+      "categoryName": null,
+      "countryId": 3,
+      "startPoints": 180,
+      "limited": 45499,
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-12-07T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 150,
+      "name": "Samsung Galaxy A36 5G 128GB",
+      "productId": 64,
+      "categoryId": 2,
+      "categoryName": null,
+      "countryId": 3,
+      "startPoints": 250,
+      "limited": 24700,
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-12-23T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 151,
+      "name": "Philips TAT3559",
+      "productId": 32,
+      "categoryId": 1,
+      "categoryName": null,
+      "countryId": 3,
+      "startPoints": 120,
+      "limited": 1429,
+      "startTime": "2026-11-23T15:11:27Z",
+      "endTime": "2026-11-28T15:11:27Z",
+      "status": 0
+    }
+  ],
+  "errors": [],
+  "egypt_active_now": [
+    {
+      "id": 146,
+      "name": "Xiaomi Redmi 14C 128GB",
+      "categoryName": "هواتف ذكية",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-24T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 147,
+      "name": "Tornado Toaster",
+      "categoryName": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-26T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 148,
+      "name": "Fresh Stand Fan",
+      "categoryName": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-11-30T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 149,
+      "name": "Apple AirPods Max 2",
+      "categoryName": "إلكترونيات",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-12-07T14:10:57Z",
+      "status": 1
+    },
+    {
+      "id": 150,
+      "name": "Samsung Galaxy A36 5G 128GB",
+      "categoryName": "هواتف ذكية",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2026-12-23T14:10:57Z",
+      "status": 1
+    }
+  ],
+  "egypt_upcoming": [
+    {
+      "id": 151,
+      "name": "Philips TAT3559",
+      "categoryName": "إلكترونيات",
+      "startTime": "2026-11-23T15:11:27Z",
+      "endTime": "2026-11-28T15:11:27Z"
+    }
+  ]
+}

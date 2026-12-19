@@ -1,0 +1,203 @@
+{
+  "now": "2026-11-23T14:17:44.725631+00:00",
+  "extended": [
+    {
+      "id": 151,
+      "name": "Philips TAT3559",
+      "oldEnd": "2026-11-28T15:11:27Z",
+      "newEnd": "2027-01-07T14:17:43Z"
+    },
+    {
+      "id": 146,
+      "name": "Xiaomi Redmi 14C 128GB",
+      "oldEnd": "2026-11-24T14:10:57Z",
+      "newEnd": "2027-01-07T14:17:43Z"
+    },
+    {
+      "id": 147,
+      "name": "Tornado Toaster",
+      "oldEnd": "2026-11-26T14:10:57Z",
+      "newEnd": "2027-01-07T14:17:43Z"
+    },
+    {
+      "id": 148,
+      "name": "Fresh Stand Fan",
+      "oldEnd": "2026-11-30T14:10:57Z",
+      "newEnd": "2027-01-07T14:17:43Z"
+    },
+    {
+      "id": 149,
+      "name": "Apple AirPods Max 2",
+      "oldEnd": "2026-12-07T14:10:57Z",
+      "newEnd": "2027-01-07T14:17:43Z"
+    },
+    {
+      "id": 150,
+      "name": "Samsung Galaxy A36 5G 128GB",
+      "oldEnd": "2026-12-23T14:10:57Z",
+      "newEnd": "2027-01-07T14:17:43Z"
+    }
+  ],
+  "extend_errors": [],
+  "created_auctions": [
+    {
+      "id": 152,
+      "name": "Samsung Galaxy A16 128GB",
+      "categoryName": null,
+      "startPoints": 120,
+      "limited": 13650,
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2026-12-23T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 153,
+      "name": "Mienta Blender",
+      "categoryName": null,
+      "startPoints": 160,
+      "limited": 1950,
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-01-07T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 154,
+      "name": "Soundcore Liberty 5",
+      "categoryName": null,
+      "startPoints": 200,
+      "limited": 5199,
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-01-22T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 155,
+      "name": "Infinix Note 50 256GB",
+      "categoryName": null,
+      "startPoints": 180,
+      "limited": 14950,
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-01-02T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 156,
+      "name": "Apple AirPods 4 ANC",
+      "categoryName": null,
+      "startPoints": 220,
+      "limited": 14689,
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-02-06T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 157,
+      "name": "Tornado Microwave 20L",
+      "categoryName": null,
+      "startPoints": 250,
+      "limited": 6500,
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-02-21T14:17:13Z",
+      "status": 1
+    }
+  ],
+  "create_errors": [],
+  "egypt_live_or_upcoming": [
+    {
+      "id": 146,
+      "name": "Xiaomi Redmi 14C 128GB",
+      "categoryName": "هواتف ذكية",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2027-01-07T14:17:43Z",
+      "status": 1
+    },
+    {
+      "id": 147,
+      "name": "Tornado Toaster",
+      "categoryName": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2027-01-07T14:17:43Z",
+      "status": 1
+    },
+    {
+      "id": 148,
+      "name": "Fresh Stand Fan",
+      "categoryName": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2027-01-07T14:17:43Z",
+      "status": 1
+    },
+    {
+      "id": 149,
+      "name": "Apple AirPods Max 2",
+      "categoryName": "إلكترونيات",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2027-01-07T14:17:43Z",
+      "status": 1
+    },
+    {
+      "id": 150,
+      "name": "Samsung Galaxy A36 5G 128GB",
+      "categoryName": "هواتف ذكية",
+      "startTime": "2026-11-23T14:10:57Z",
+      "endTime": "2027-01-07T14:17:43Z",
+      "status": 1
+    },
+    {
+      "id": 151,
+      "name": "Philips TAT3559",
+      "categoryName": "إلكترونيات",
+      "startTime": "2026-11-23T15:11:27Z",
+      "endTime": "2027-01-07T14:17:43Z",
+      "status": 0
+    },
+    {
+      "id": 152,
+      "name": "Samsung Galaxy A16 128GB",
+      "categoryName": "هواتف ذكية",
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2026-12-23T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 153,
+      "name": "Mienta Blender",
+      "categoryName": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-01-07T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 154,
+      "name": "Soundcore Liberty 5",
+      "categoryName": "إلكترونيات",
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-01-22T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 155,
+      "name": "Infinix Note 50 256GB",
+      "categoryName": "هواتف ذكية",
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-01-02T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 156,
+      "name": "Apple AirPods 4 ANC",
+      "categoryName": "إلكترونيات",
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-02-06T14:17:13Z",
+      "status": 1
+    },
+    {
+      "id": 157,
+      "name": "Tornado Microwave 20L",
+      "categoryName": "منزل ومطبخ",
+      "startTime": "2026-11-23T14:17:13Z",
+      "endTime": "2027-02-21T14:17:13Z",
+      "status": 1
+    }
+  ]
+}
