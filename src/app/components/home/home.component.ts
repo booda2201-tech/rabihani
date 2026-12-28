@@ -2,7 +2,10 @@
 
 
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { ApiService } from '../../Services/api.service';
+import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
+import { companyLogoUrl, withCompanyLogo } from '../../Services/company-logo';
 
 @Component({
   selector: 'app-home',
@@ -11,7 +14,9 @@ import { ApiService } from '../../Services/api.service';
 })
 export class HomeComponent implements OnInit, OnDestroy {
   private apiService = inject(ApiService);
+  private renewal = inject(CompanyAuctionRenewalService);
   private cdr = inject(ChangeDetectorRef);
+  private renewalSub?: Subscription;
 
   // مصفوفات البيانات
   allAuctionsRaw: any[] = [];
@@ -45,6 +50,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.refreshCountryAndData();
     this.loadAllProducts();
     this.loadCompanies();
+    this.renewalSub = this.renewal.changed$.subscribe(() => this.loadData());
 
     // مراقبة تغيير الدولة وتحديث العدادات
     this.storageInterval = setInterval(() => this.refreshCountryAndData(), 2000);
@@ -208,7 +214,7 @@ private formatDateForInput(dateStr: string) {
 
   loadCompanies() {
     this.apiService.getCompanies().subscribe(res => {
-      this.companies = Array.isArray(res) ? res : [];
+      this.companies = (Array.isArray(res) ? res : []).map(withCompanyLogo);
       this.cdr.detectChanges();
     });
   }
@@ -229,7 +235,7 @@ private formatDateForInput(dateStr: string) {
   companyOf(item: any) {
     if (!item?.companyId) return null;
     return this.companies.find(company => String(company.id) === String(item.companyId))
-      || { name: item.companyName, imageUrl: '' };
+      || { name: item.companyName, imageUrl: companyLogoUrl({ name: item.companyName }) };
   }
 
   get productSelectOptions() {
@@ -285,6 +291,7 @@ private formatDateForInput(dateStr: string) {
   }
 
   ngOnDestroy() {
+    this.renewalSub?.unsubscribe();
     clearInterval(this.timerInterval);
     clearInterval(this.storageInterval);
   }

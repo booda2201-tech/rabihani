@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { ApiService } from '../../Services/api.service';
+import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
+import { withCompanyLogo } from '../../Services/company-logo';
 
 type AuctionKind = 'live' | 'soon' | 'won' | 'ended' | 'muted';
 
@@ -21,11 +23,14 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   private wonAuctions: any[] = [];
   private liveCount = 0;
   private routeSub?: Subscription;
+  private renewalSub?: Subscription;
+  private companyId = 0;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private renewal: CompanyAuctionRenewalService
   ) {}
 
   ngOnInit() {
@@ -36,12 +41,17 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         return;
       }
+      this.companyId = id;
       this.load(id);
+    });
+    this.renewalSub = this.renewal.changed$.subscribe(() => {
+      if (this.companyId) this.load(this.companyId);
     });
   }
 
   ngOnDestroy() {
     this.routeSub?.unsubscribe();
+    this.renewalSub?.unsubscribe();
   }
 
   get visibleAuctions() {
@@ -107,7 +117,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
           this.isLoading = false;
           return;
         }
-        this.company = record;
+        this.company = withCompanyLogo(record);
         const country = (countries || []).find((item: any) => String(item.id) === String(record.countryId));
         this.countryName = country?.name || record.countryName || '';
         this.splitAuctions(Array.isArray(auctions) ? auctions : (auctions?.data || []), record);

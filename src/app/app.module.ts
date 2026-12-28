@@ -18,7 +18,8 @@ import { ProductDetailsComponent } from './components/product-details/product-de
 import { AuctionsComponent } from './components/auctions/auctions.component';
 import { AdvertisementsComponent } from './components/advertisements/advertisements.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { AuthInterceptor } from './interceptors/auth.interceptor';
 import { CountriesComponent } from './components/countries/countries.component';
 import { CompaniesComponent } from './components/companies/companies.component';
 import { CompanyProfileComponent } from './components/company-profile/company-profile.component';
@@ -51,7 +52,9 @@ import { ModernSelectComponent } from './components/modern-select/modern-select.
     BrowserAnimationsModule,
     ModernSelectComponent
   ],
-  providers: [],
+  providers: [
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
+  ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent]
 })

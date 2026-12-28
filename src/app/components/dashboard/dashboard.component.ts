@@ -5,6 +5,8 @@ import { gsap } from 'gsap';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { ApiService } from '../../Services/api.service';
+import { AuthService } from '../../Services/auth.service';
+import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
 
 
 @Component({
@@ -67,6 +69,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   );
 
 ngOnInit() {
+    this.companyAuctionRenewal.start();
     this.syncScreenTitle();
     this.loadCountries();
     this.routerSub = this.router.events.pipe(
@@ -79,6 +82,7 @@ ngOnInit() {
   }
 
   ngOnDestroy() {
+    this.companyAuctionRenewal.stop();
     this.routerSub?.unsubscribe();
     this.radialTl?.kill();
     this.radialCtx?.revert();
@@ -103,7 +107,12 @@ ngOnInit() {
     });
   }
 
-constructor(private apiService: ApiService, private router: Router) {
+constructor(
+    private apiService: ApiService,
+    private auth: AuthService,
+    private router: Router,
+    private companyAuctionRenewal: CompanyAuctionRenewalService
+  ) {
     effect(() => {
       if (this.selectedCountry()) {
         localStorage.setItem('selected_country', JSON.stringify(this.selectedCountry()));
@@ -145,7 +154,7 @@ selectCountry(country: any) {
   }
 
   logout() {
-    localStorage.removeItem('isLoggedIn');
+    this.auth.logout();
     this.moreOpen = false;
     this.closeRadial();
     this.router.navigate(['/login']);

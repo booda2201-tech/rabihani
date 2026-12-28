@@ -83,14 +83,21 @@
     font-size: 3.5rem;
 }
 
+.login-field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
 /* استايل حقول الإدخال (Inputs) - داكنة جداً */
 .form-control {
     background-color: #111827 !important; /* لون خلفية داكن جداً */
     border: 1px solid rgba(75, 85, 99, 0.404) !important;
     color: #f1f5f9 !important;
     border-radius: 12px !important;
-    padding-top: 1.625rem;
-    padding-bottom: 0.625rem;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
 }
 
 /* لون الـ Placeholder */
@@ -106,17 +113,8 @@
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
 }
 
-/* الـ Floating Labels */
-.form-floating > label {
-    color: #94a3b8;
-    padding-top: 0.625rem;
-}
-
-.form-control:focus ~ label,
-.form-control:not(:placeholder-shown) ~ label {
-    color: #60a5fa !important;
-    opacity: 1;
-    transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+.password-wrap {
+    position: relative;
 }
 
 /* الزرار الأزرق الساطع والمتوهج */
@@ -172,26 +170,27 @@ a.text-primary:hover {
 
 
 
-/* تحديد مكان الأيقونة داخل الحقل */
 .password-toggle-icon {
     position: absolute;
-    right: 15px; /* لأن التصميم عربي فالعين هتكون ع الشمال */
+    left: 10px;
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
     z-index: 10;
-    color: #94a3b8; /* نفس لون الـ Label */
+    color: #94a3b8;
     font-size: 1.2rem;
     transition: color 0.3s ease;
     display: flex;
     align-items: center;
+    background: transparent;
+    border: 0;
+    padding: 0.25rem;
 }
 
 .password-toggle-icon:hover {
-    color: #60a5fa; /* توهج أزرق عند الوقوف عليها */
+    color: #60a5fa;
 }
 
-/* تعديل الـ Padding بتاع الـ input عشان الكلام مبيجيش تحت الأيقونة */
 #floatingPassword {
-    padding-left: 10px !important;
+    padding-left: 2.6rem !important;
 }

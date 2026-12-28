@@ -1,19 +1,23 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  baseUrl: string = 'http://alhendalcompany-001-site7.stempurl.com/api';
+  baseUrl: string = 'https://api.rabahni.com/api';
+  private readonly hiddenTestAuctionIds = new Set([145]);
+  private readonly hiddenTestProductIds = new Set([68]);
 
   constructor(private http: HttpClient) { }
 
   // --- المنتجات (Products) ---
 
   getProducts(): Observable<any> {
-    return this.http.get(`${this.baseUrl}/Products`);
+    return this.http.get(`${this.baseUrl}/Products`).pipe(
+      map((res: any) => this.filterHiddenProducts(res))
+    );
   }
 
   addProduct(productData: any): Observable<any> {
@@ -114,7 +118,9 @@ export class ApiService {
       params = params.set('categoryId', categoryId.toString());
     }
 
-    return this.http.get(`${this.baseUrl}/AuctionRooms/active`, { params });
+    return this.http.get(`${this.baseUrl}/AuctionRooms/active`, { params }).pipe(
+      map((res: any) => this.filterHiddenAuctions(res))
+    );
   }
 
   postAuction(data: any) {
@@ -138,12 +144,29 @@ export class ApiService {
     }
 
 
-    return this.http.get(`${this.baseUrl}/AuctionRooms`, { params });
+    return this.http.get(`${this.baseUrl}/AuctionRooms`, { params }).pipe(
+      map((res: any) => this.filterHiddenAuctions(res))
+    );
   }
 
     // --- غرف المزاد (Auction id) ---
     getAuctionRoomById(id: number): Observable<any> {
     return this.http.get(`${this.baseUrl}/AuctionRooms/${id}`);
+  }
+
+  private filterHiddenProducts(res: any): any {
+    const list = Array.isArray(res) ? res : (res?.data || []);
+    const filtered = list.filter((product: any) => !this.hiddenTestProductIds.has(Number(product?.id)));
+    return Array.isArray(res) ? filtered : { ...res, data: filtered };
+  }
+
+  private filterHiddenAuctions(res: any): any {
+    const list = Array.isArray(res) ? res : (res?.data || []);
+    const filtered = list.filter((room: any) => {
+      const productId = Number(room?.productId || room?.product?.id);
+      return !this.hiddenTestAuctionIds.has(Number(room?.id)) && !this.hiddenTestProductIds.has(productId);
+    });
+    return Array.isArray(res) ? filtered : { ...res, data: filtered };
   }
 
 }

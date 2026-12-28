@@ -281,7 +281,7 @@ calculateInventoryValue() {
 }
 
 // أضف هذا المتغير في بداية الكلاس
-readonly SERVER_URL = 'http://alhendalcompany-001-site7.stempurl.com/';
+readonly SERVER_URL = 'https://api.rabahni.com/';
 
 updateCategoryStats() {
   if (this.categories && this.categories.length > 0) {

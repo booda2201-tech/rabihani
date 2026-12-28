@@ -1,61 +1,162 @@
 {
-  "now": "2026-12-27T15:46:44.329392+00:00",
+  "now": "2026-12-28T11:52:53.948805+00:00",
   "companyId": 13,
-  "startTime": "2026-12-27T15:46:14Z",
-  "endTime": "2027-01-26T15:46:44Z",
-  "products": [],
-  "auctions": [],
-  "product_errors": [
+  "startTime": "2026-12-28T11:52:21Z",
+  "endTime": "2027-01-27T11:52:51Z",
+  "products": [
     {
+      "id": 69,
       "name": "فورتو | غسيل داخلي خارجي",
-      "status": 401,
-      "body": ""
+      "price": 350,
+      "target": 455
     },
     {
+      "id": 70,
       "name": "فورتو | غسيل",
-      "status": 401,
-      "body": ""
+      "price": 200,
+      "target": 260
     },
     {
+      "id": 71,
       "name": "فورتو | داخلي",
-      "status": 401,
-      "body": ""
+      "price": 200,
+      "target": 260
     },
     {
+      "id": 72,
       "name": "فورتو | غسيل شقة كيماوي",
-      "status": 401,
-      "body": ""
+      "price": 150,
+      "target": 195
     },
     {
+      "id": 73,
       "name": "فورتو | تلميع بولش",
-      "status": 401,
-      "body": ""
+      "price": 3000,
+      "target": 3900
     },
     {
+      "id": 74,
       "name": "فورتو | كيماوي",
-      "status": 401,
-      "body": ""
+      "price": 3000,
+      "target": 3900
     },
     {
+      "id": 75,
       "name": "فورتو | سقف كيماوي",
-      "status": 401,
-      "body": ""
+      "price": 1000,
+      "target": 1300
     },
     {
+      "id": 76,
       "name": "فورتو | كرسي كيماوي",
-      "status": 401,
-      "body": ""
+      "price": 250,
+      "target": 325
     },
     {
+      "id": 77,
       "name": "فورتو | كنبة كيماوي",
-      "status": 401,
-      "body": ""
+      "price": 500,
+      "target": 650
     },
     {
+      "id": 78,
       "name": "فورتو | موتور",
-      "status": 401,
-      "body": ""
+      "price": 250,
+      "target": 325
     }
   ],
+  "auctions": [
+    {
+      "id": 158,
+      "name": "فورتو | غسيل داخلي خارجي",
+      "companyId": 13,
+      "limited": 455,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 159,
+      "name": "فورتو | غسيل",
+      "companyId": 13,
+      "limited": 260,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 160,
+      "name": "فورتو | داخلي",
+      "companyId": 13,
+      "limited": 260,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 161,
+      "name": "فورتو | غسيل شقة كيماوي",
+      "companyId": 13,
+      "limited": 195,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 162,
+      "name": "فورتو | تلميع بولش",
+      "companyId": 13,
+      "limited": 3900,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 163,
+      "name": "فورتو | كيماوي",
+      "companyId": 13,
+      "limited": 3900,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 164,
+      "name": "فورتو | سقف كيماوي",
+      "companyId": 13,
+      "limited": 1300,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 165,
+      "name": "فورتو | كرسي كيماوي",
+      "companyId": 13,
+      "limited": 325,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 166,
+      "name": "فورتو | كنبة كيماوي",
+      "companyId": 13,
+      "limited": 650,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    },
+    {
+      "id": 167,
+      "name": "فورتو | موتور",
+      "companyId": 13,
+      "limited": 325,
+      "startTime": "2026-12-28T11:52:21Z",
+      "endTime": "2027-01-27T11:52:51Z",
+      "status": 1
+    }
+  ],
+  "product_errors": [],
   "auction_errors": []
 }

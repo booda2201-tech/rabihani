@@ -2,37 +2,45 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
 from pathlib import Path
 
 import requests
+from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-BASE = "http://alhendalcompany-001-site7.stempurl.com/api"
+BASE = "https://api.rabahni.com/api"
 TIMEOUT = 60
 EGYPT_COUNTRY_ID = 3
 FORTO_COMPANY_ID = 13
 CATEGORY_ID = 25  # شركاتنا
 OUT = Path(__file__).with_name("create_forto_service_auctions_result.json")
 IMAGE_DIR = Path(__file__).with_name("forto_images")
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 SERVICES = [
     {"name": "فورتو | غسيل داخلي خارجي", "price": 350},
-    {"name": "فورتو | غسيل", "price": 200},
+    {"name": "فورتو | غسيل خارجي", "price": 200},
     {"name": "فورتو | داخلي", "price": 200},
-    {"name": "فورتو | غسيل شقة كيماوي", "price": 150},
+    {"name": "فورتو | غسيل شنطة كيماوي", "price": 150},
     {"name": "فورتو | تلميع بولش", "price": 3000},
     {"name": "فورتو | كيماوي", "price": 3000},
     {"name": "فورتو | سقف كيماوي", "price": 1000},
     {"name": "فورتو | كرسي كيماوي", "price": 250},
     {"name": "فورتو | كنبة كيماوي", "price": 500},
-    {"name": "فورتو | موتور", "price": 250},
+    {"name": "فورتو | غسيل موتور", "price": 250},
 ]
 
 
 def session() -> requests.Session:
+    token = (os.environ.get("RABAHNI_TOKEN") or "").strip()
+    if not token:
+        raise SystemExit("RABAHNI_TOKEN is required")
     s = requests.Session()
+    s.headers["Authorization"] = f"Bearer {token}"
     retry = Retry(
         total=4,
         connect=4,
@@ -47,6 +55,34 @@ def session() -> requests.Session:
     return s
 
 
+def ensure_uploadable_image(path: Path) -> Path:
+    if not path.exists() or path.stat().st_size <= MAX_IMAGE_BYTES:
+        return path
+
+    image = Image.open(path)
+    if image.mode not in ("RGB", "L"):
+        image = image.convert("RGB")
+    elif image.mode == "L":
+        image = image.convert("RGB")
+
+    quality = 85
+    width, height = image.size
+    while True:
+        buffer = BytesIO()
+        image.save(buffer, format="JPEG", quality=quality, optimize=True)
+        if buffer.tell() <= MAX_IMAGE_BYTES or (quality <= 50 and max(width, height) <= 800):
+            path.write_bytes(buffer.getvalue())
+            print(f"COMPRESSED {path.name} => {path.stat().st_size} bytes", flush=True)
+            return path
+        if quality > 50:
+            quality -= 10
+            continue
+        width = max(800, int(width * 0.8))
+        height = max(800, int(height * 0.8))
+        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        quality = 80
+
+
 def main() -> None:
     s = session()
     company = s.get(f"{BASE}/Companies/{FORTO_COMPANY_ID}", timeout=TIMEOUT).json()
@@ -57,6 +93,8 @@ def main() -> None:
         img = s.get(image_url, timeout=TIMEOUT)
         img.raise_for_status()
         image_path.write_bytes(img.content)
+    if image_path.exists():
+        ensure_uploadable_image(image_path)
 
     existing = s.get(f"{BASE}/Products", timeout=TIMEOUT).json()
     by_name = {(p.get("name") or "").strip(): p for p in existing}
@@ -75,6 +113,7 @@ def main() -> None:
             "Quantity": "1",
             "CategoryId": str(CATEGORY_ID),
             "Description": f"خدمة من شركة فورتو: {service['name'].split('|', 1)[-1].strip()}",
+            "CountryId": str(EGYPT_COUNTRY_ID),
             "CountryCode": "EG",
         }
         files = None
@@ -104,9 +143,21 @@ def main() -> None:
     start_s = (now - timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     end_s = (now + timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    existing_rooms = s.get(f"{BASE}/AuctionRooms", timeout=TIMEOUT).json()
+    rooms_by_product = {
+        room.get("productId"): room
+        for room in existing_rooms
+        if room.get("companyId") == FORTO_COMPANY_ID
+    }
+
     created_auctions = []
     auction_errors = []
     for product in created_products:
+        existing_room = rooms_by_product.get(product.get("id"))
+        if existing_room:
+            created_auctions.append(existing_room)
+            print(f"AUCTION EXISTS {product.get('name')} id={existing_room.get('id')}", flush=True)
+            continue
         price = float(product.get("price") or 0)
         limited = round(price * 1.3)
         payload = {

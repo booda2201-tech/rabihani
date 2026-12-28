@@ -3,8 +3,11 @@
 
 
 import { Component, OnInit, OnDestroy, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { ApiService } from '../../Services/api.service';
+import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
+import { companyLogoUrl, withCompanyLogo } from '../../Services/company-logo';
 import Swiper from 'swiper';
 
 @Component({
@@ -15,7 +18,9 @@ import Swiper from 'swiper';
 export class AuctionsComponent implements OnInit, OnDestroy, AfterViewInit {
   public dashboard = inject(DashboardComponent);
   private apiService = inject(ApiService);
+  private renewal = inject(CompanyAuctionRenewalService);
   private cdr = inject(ChangeDetectorRef);
+  private renewalSub?: Subscription;
 
   allAuctions: any[] = [];
   activeAuctionsList: any[] = [];
@@ -32,6 +37,7 @@ export class AuctionsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadData();
     this.loadCompanies();
     this.startCountdown();
+    this.renewalSub = this.renewal.changed$.subscribe(() => this.loadData());
 
     this.timerInterval = setInterval(() => {
         this.refreshFiltering();
@@ -205,12 +211,12 @@ submitUpdate() {
   companyOf(item: any) {
     if (!item?.companyId) return null;
     return this.companies.find(company => String(company.id) === String(item.companyId))
-      || { name: item.companyName, imageUrl: '' };
+      || { name: item.companyName, imageUrl: companyLogoUrl({ name: item.companyName }) };
   }
 
   loadCompanies() {
     this.apiService.getCompanies().subscribe(res => {
-      this.companies = Array.isArray(res) ? res : [];
+      this.companies = (Array.isArray(res) ? res : []).map(withCompanyLogo);
       this.cdr.detectChanges();
     });
   }
@@ -250,7 +256,10 @@ private calculateSeconds(endTime: string): number {
     new Swiper('.stats-swiper-mobile', config);
   }
 
-  ngOnDestroy() { if (this.timerInterval) clearInterval(this.timerInterval); }
+  ngOnDestroy() {
+    this.renewalSub?.unsubscribe();
+    if (this.timerInterval) clearInterval(this.timerInterval);
+  }
 }
 
 

@@ -1,5 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ApiService } from '../../Services/api.service';
+import { withCompanyLogo } from '../../Services/company-logo';
 
 interface CompanyBranch {
   name: string;
@@ -85,7 +86,7 @@ export class CompaniesComponent implements OnInit {
   fetchCompanies() {
     this.isLoading.set(true);
     this.apiService.getCompanies().subscribe({
-      next: (res) => { this.companies.set(res); this.isLoading.set(false); },
+      next: (res) => { this.companies.set((Array.isArray(res) ? res : []).map(withCompanyLogo)); this.isLoading.set(false); },
       error: () => this.isLoading.set(false)
     });
   }
