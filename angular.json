@@ -27,7 +27,12 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              {
+                "glob": ".htaccess",
+                "input": "src",
+                "output": "/"
+              }
             ],
             "styles": [
               "src/styles.scss"
@@ -36,6 +41,7 @@
           },
           "configurations": {
             "production": {
+              "baseHref": "/dashboard/",
               "budgets": [
                 {
                   "type": "initial",
