@@ -72,14 +72,14 @@
       </div>
 
       <div class="text-content">
-        <h1>{{ p.name }}</h1>
-        <h3 class="product-subname" *ngIf="p.product?.name && p.product.name !== p.name">{{ p.product.name }}</h3>
-        <p class="description" *ngIf="hasUsefulDescription(p.product?.description)">{{ p.product.description }}</p>
+        <h1>{{ p.nameAr || p.product?.nameAr || p.name }}</h1>
+        <h3 class="product-subname" *ngIf="p.name && p.name !== (p.nameAr || p.product?.nameAr)">{{ p.name }}</h3>
+        <p class="description" *ngIf="hasUsefulDescription(p.product?.descriptionAr || p.product?.description)">{{ p.product.descriptionAr || p.product.description }}</p>
 
         <div class="stats-row">
           <div class="stat-item">
             <i class="bi bi-geo-alt-fill"></i>
-            <span>{{ p.countryName }}</span>
+            <span>{{ p.countryNameAr || p.countryName }}</span>
           </div>
           <div class="stat-item">
             <i class="bi bi-people-fill"></i>

@@ -7,6 +7,7 @@ import { filter } from 'rxjs/operators';
 import { ApiService } from '../../Services/api.service';
 import { AuthService } from '../../Services/auth.service';
 import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
+import { ProductBilingualBackfillService } from '../../Services/product-bilingual-backfill.service';
 
 
 @Component({
@@ -32,6 +33,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     { label: 'المنتجات', icon: 'bi-bag-heart-fill', path: '/products' },
     { label: 'المزادات', icon: 'bi-cash-coin', path: '/auctions' },
     { label: 'الاعلانات', icon: 'bi-bullseye', path: '/ads' },
+    { label: 'الدعاية', icon: 'bi-megaphone-fill', path: '/promotions' },
     { label: 'الشركات', icon: 'bi-building-fill', path: '/comp' },
     { label: 'البلاد', icon: 'bi-globe', path: '/count' },
     { label: 'خروج', icon: 'bi-box-arrow-left', path: '/login', logout: true },
@@ -70,6 +72,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
 ngOnInit() {
     this.companyAuctionRenewal.start();
+    this.productBilingualBackfill.start();
     this.syncScreenTitle();
     this.loadCountries();
     this.routerSub = this.router.events.pipe(
@@ -95,10 +98,12 @@ ngOnInit() {
       next: (data) => {
         this.countries.set(data);
 
-        // لو في دولة متسيفة في الـ Storage رجعها، لو مفيش خد أول واحدة من الـ API
+        // المحفوظ في الـ Storage بيحدد الدولة بس، والبيانات نفسها من الـ API عشان متبقاش قديمة
         const saved = localStorage.getItem('selected_country');
-        if (saved) {
-          this.selectedCountry.set(JSON.parse(saved));
+        const current = data.find(country => String(country.id) === String(this.savedCountryId(saved)));
+        if (current) {
+          if (JSON.stringify(current) === saved) this.selectedCountry.set(current);
+          else this.selectCountry(current);
         } else if (data.length > 0) {
           this.selectCountry(data[0]);
         }
@@ -111,13 +116,22 @@ constructor(
     private apiService: ApiService,
     private auth: AuthService,
     private router: Router,
-    private companyAuctionRenewal: CompanyAuctionRenewalService
+    private companyAuctionRenewal: CompanyAuctionRenewalService,
+    private productBilingualBackfill: ProductBilingualBackfillService
   ) {
     effect(() => {
       if (this.selectedCountry()) {
         localStorage.setItem('selected_country', JSON.stringify(this.selectedCountry()));
       }
     });
+  }
+
+  private savedCountryId(saved: string | null): number | null {
+    try {
+      return JSON.parse(saved || 'null')?.id ?? null;
+    } catch {
+      return null;
+    }
   }
 
 selectCountry(country: any) {
@@ -130,7 +144,7 @@ selectCountry(country: any) {
 
   get moreSectionActive(): boolean {
     const url = this.router.url.split('?')[0];
-    return url.startsWith('/comp') || url.startsWith('/count');
+    return url.startsWith('/comp') || url.startsWith('/count') || url.startsWith('/promotions');
   }
 
   toggleMore(event: Event) {
@@ -148,6 +162,7 @@ selectCountry(country: any) {
     else if (url.startsWith('/products')) this.screenTitle = 'المنتجات';
     else if (url.startsWith('/auctions')) this.screenTitle = 'المزادات';
     else if (url.startsWith('/ads')) this.screenTitle = 'الإعلانات';
+    else if (url.startsWith('/promotions')) this.screenTitle = 'الدعاية';
     else if (url.startsWith('/comp')) this.screenTitle = 'الشركات';
     else if (url.startsWith('/count')) this.screenTitle = 'البلاد';
     else this.screenTitle = 'الرئيسية';

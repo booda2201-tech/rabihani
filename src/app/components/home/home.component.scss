@@ -164,10 +164,17 @@ $text-dark: #1e293b;
       font-size: 1.1rem;
       font-weight: 800;
       color: $text-dark;
-      margin-bottom: 15px;
+      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .product-name-en {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
     }
   }
 
@@ -1668,6 +1675,20 @@ $text-gray: #94a3b8;
     .form-row.split {
       display: flex;
       gap: 12px; /* مسافة معقولة بين الحقلين في نفس السطر */
+
+      .form-group {
+        min-width: 0;
+        flex: 1;
+      }
+
+      app-modern-select {
+        display: block;
+        width: 100%;
+      }
+
+      input[dir="ltr"] {
+        text-align: left;
+      }
     }
 
     .form-group {
@@ -1919,7 +1940,7 @@ $text-gray: #94a3b8;
   gap: 8px;
   max-width: 100%;
   margin: -6px 0 12px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 5px 4px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -2010,6 +2031,48 @@ $text-gray: #94a3b8;
 
     /* تأكد إن الـ overflow موجود عشان السكرول يفضل شغال */
     overflow-y: auto;
+}
+
+.custom-modal-overlay .custom-modal-content {
+  width: min(720px, 95%) !important;
+  max-width: 720px !important;
+  max-height: min(90vh, calc(100vh - 24px)) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.custom-modal-overlay .custom-modal-content .modal-header,
+.custom-modal-overlay .custom-modal-content .modal-handle-bar {
+  flex-shrink: 0;
+}
+
+.custom-modal-overlay .custom-modal-content .modal-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding-inline-end: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.custom-modal-overlay .custom-modal-content .modal-form::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (max-width: 768px) {
+  .custom-modal-overlay .custom-modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .custom-modal-overlay .custom-modal-content .modal-form .form-row.split {
+    flex-direction: column;
+    gap: 0;
+  }
 }
 
 @media (max-width: 992px) {

@@ -258,19 +258,22 @@
 }
 
 .ms-list {
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 2px;
   min-height: 0;
   flex: 1 1 auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .ms-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.ms-list::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 99px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .ms-item {

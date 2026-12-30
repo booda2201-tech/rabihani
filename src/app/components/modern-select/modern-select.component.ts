@@ -63,6 +63,7 @@ export class ModernSelectComponent implements ControlValueAccessor, OnDestroy {
   private scrollHandler = () => {
     if (this.open) this.positionMenu();
   };
+  private menuWheelHandler = (event: WheelEvent) => this.onMenuWheel(event);
 
   constructor(
     private vcr: ViewContainerRef,
@@ -184,13 +185,35 @@ export class ModernSelectComponent implements ControlValueAccessor, OnDestroy {
     this.popEl = this.viewRef.rootNodes.find((node: Node) => node.nodeType === Node.ELEMENT_NODE) as HTMLElement;
     this.menuEl = this.popEl?.querySelector('.ms-menu') as HTMLElement | null;
     if (this.popEl) document.body.appendChild(this.popEl);
+    this.menuEl?.addEventListener('wheel', this.menuWheelHandler, { passive: false });
+    this.lockBody();
     this.positionMenu();
     if (this.searchable && !this.sheet) {
       setTimeout(() => this.menuEl?.querySelector('input')?.focus());
     }
   }
 
+  private onMenuWheel(event: WheelEvent): void {
+    const list = this.menuEl?.querySelector('.ms-list') as HTMLElement | null;
+    if (!list || list.scrollHeight <= list.clientHeight + 1) return;
+
+    let delta = event.deltaY;
+    if (event.deltaMode === 1) delta *= 16;
+    if (event.deltaMode === 2) delta *= list.clientHeight;
+
+    const next = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, list.scrollTop + delta));
+    if (next === list.scrollTop) {
+      event.preventDefault();
+      return;
+    }
+
+    list.scrollTop = next;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   private destroyMenu(): void {
+    this.menuEl?.removeEventListener('wheel', this.menuWheelHandler);
     this.unlockBody();
     this.viewRef?.destroy();
     this.viewRef = null;
@@ -210,7 +233,6 @@ export class ModernSelectComponent implements ControlValueAccessor, OnDestroy {
     menu.classList.toggle('is-sheet', narrow);
 
     if (narrow) {
-      this.lockBody();
       menu.style.top = 'auto';
       menu.style.bottom = '0';
       menu.style.left = '0';
@@ -220,8 +242,6 @@ export class ModernSelectComponent implements ControlValueAccessor, OnDestroy {
       menu.classList.remove('is-up');
       return;
     }
-
-    this.unlockBody();
 
     const rect = button.getBoundingClientRect();
     const gap = 8;

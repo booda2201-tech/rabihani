@@ -68,8 +68,15 @@ export class ApiService {
 
   // --- الدول (Countries) ---
 
+  // السيرفر بيرجّع الاسم العربي في nameAr و name ممكن يكون فاضي، فبنوحّد name كاسم العرض
   getCountries(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/Countries`);
+    return this.http.get<any>(`${this.baseUrl}/Countries`).pipe(
+      map((res: any) => (Array.isArray(res) ? res : (res?.data || [])).map((country: any) => {
+        const nameEn = String(country.name || '').trim();
+        const nameAr = String(country.nameAr || '').trim();
+        return { ...country, name: nameAr || nameEn, nameAr, nameEn };
+      }))
+    );
   }
 
   addCountry(country: any): Observable<any> {

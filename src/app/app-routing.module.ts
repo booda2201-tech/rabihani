@@ -11,6 +11,7 @@ import { AdvertisementsComponent } from './components/advertisements/advertiseme
 import { CountriesComponent } from './components/countries/countries.component';
 import { CompaniesComponent } from './components/companies/companies.component';
 import { CompanyProfileComponent } from './components/company-profile/company-profile.component';
+import { PromotionsComponent } from './components/promotions/promotions.component';
 import { authGuard } from './guards/auth.guard';
 
 const routes: Routes = [
@@ -27,6 +28,7 @@ const routes: Routes = [
       { path: 'auctions', component: AuctionsComponent },
       { path: 'product-details/:id', component: ProductDetailsComponent },
       { path: 'ads', component: AdvertisementsComponent },
+      { path: 'promotions', component: PromotionsComponent },
       { path: 'count', component: CountriesComponent },
       { path: 'comp', component: CompaniesComponent },
       { path: 'comp/:id', component: CompanyProfileComponent },

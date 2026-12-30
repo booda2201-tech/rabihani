@@ -82,12 +82,12 @@
       </div>
       <div class="auction-copy">
         <div class="auction-title">
-          <h3>{{ auction.product?.name || auction.name }}</h3>
+          <h3>{{ auction.product?.nameAr || auction.nameAr || auction.product?.name || auction.name }}</h3>
           <span class="state" [attr.data-kind]="auctionState(auction).kind">{{ auctionState(auction).label }}</span>
         </div>
         <p class="meta">
           <span *ngIf="auction.product?.price">السعر {{ auction.product.price | number }} {{ auction.product?.currency || 'جنيه' }}</span>
-          <span *ngIf="auction.product?.categoryName"> · {{ auction.product.categoryName }}</span>
+          <span *ngIf="auction.product?.categoryNameAr || auction.product?.categoryName"> · {{ auction.product.categoryNameAr || auction.product.categoryName }}</span>
         </p>
         <p class="meta">
           المزاد: {{ formatDate(auction.startTime) }} — {{ formatDate(auction.endTime) }}

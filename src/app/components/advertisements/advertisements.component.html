@@ -13,10 +13,10 @@
     </header>
 
     <div class="ads-hero-list">
-      <section class="hero-slider static-hero" *ngFor="let ad of advertisements">
+      <section class="hero-slider static-hero" *ngFor="let ad of visibleAds">
         <div class="slider-container">
           <div class="slide-bg-image">
-            <img [src]="ad.imageUrl" [alt]="ad.title">
+            <img [src]="ad.imageUrl" [alt]="arabicTitle(ad)">
             <div class="slide-overlay"></div>
           </div>
           <div class="slider-inner">
@@ -24,9 +24,11 @@
               <span class="promo-badge">{{ ad.subtitle || 'مزاد جديد' }}</span>
               <h2 class="slide-title">
                 امتلك الآن <br>
-                <span class="highlight">{{ ad.title }}</span>
+                <span class="highlight">{{ arabicTitle(ad) }}</span>
               </h2>
-              <p class="ad-full-desc" *ngIf="ad.description">{{ ad.description }}</p>
+              <p class="ad-title-en" *ngIf="englishTitle(ad)">{{ englishTitle(ad) }}</p>
+              <p class="ad-full-desc" *ngIf="arabicDescription(ad)">{{ arabicDescription(ad) }}</p>
+              <p class="ad-desc-en" *ngIf="englishDescription(ad)">{{ englishDescription(ad) }}</p>
               <div class="slider-actions">
                 <button class="btn-delete-glass" (click)="deleteAd(ad.id)">
                   <i class="bi bi-trash"></i> حذف الإعلان
@@ -37,7 +39,7 @@
         </div>
       </section>
 
-      <div class="no-ads-placeholder" *ngIf="filteredAds().length === 0">
+      <div class="no-ads-placeholder" *ngIf="visibleAds.length === 0">
         <i class="bi bi-megaphone"></i>
         <p>لا توجد إعلانات متاحة حالياً في {{ selectedCountry().name }}</p>
       </div>
@@ -61,24 +63,36 @@
     </header>
 
     <div class="modal-body">
-      <div class="form-group">
-        <label>عنوان الإعلان</label>
-        <input type="text" [(ngModel)]="newAd.title" placeholder="مثلاً: ساعة رولكس أصلية">
+      <div class="form-row">
+        <div class="form-group">
+          <label>عنوان الإعلان بالعربي</label>
+          <input type="text" [(ngModel)]="newAd.titleAr" placeholder="مثلاً: بابل هوب">
+        </div>
+        <div class="form-group">
+          <label>Ad title in English</label>
+          <input type="text" [(ngModel)]="newAd.title" placeholder="Example: Bubble Hope" dir="ltr">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>وصف الإعلان بالعربي</label>
+          <textarea [(ngModel)]="newAd.descriptionAr" rows="3" placeholder="وصف مختصر بالعربي"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Description in English</label>
+          <textarea [(ngModel)]="newAd.description" rows="3" placeholder="Short English description" dir="ltr"></textarea>
+        </div>
       </div>
 
       <div class="form-group">
-        <label>السعر الابتدائي ({{ selectedCountry().currency }})</label>
-        <input type="number" [(ngModel)]="newAd.highestBid" placeholder="0.00">
-      </div>
-
-      <div class="form-group">
-        <label>صورة المنتج</label>
+        <label>صورة الإعلان</label>
         <div class="file-upload-wrapper" [class.has-image]="newAd.imagePreview">
           <input type="file" (change)="onFileSelected($event)" accept="image/*" id="fileInput" hidden>
           <label for="fileInput" class="file-label">
             <ng-container *ngIf="!newAd.imagePreview">
               <i class="bi bi-cloud-upload"></i>
-              <span>اضغط لرفع صورة المنتج</span>
+              <span>اضغط لرفع صورة الإعلان</span>
             </ng-container>
             <img [src]="newAd.imagePreview" *ngIf="newAd.imagePreview" class="preview-img">
           </label>
@@ -90,7 +104,7 @@
       <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
       <button class="btn-submit"
               (click)="addNewAdvertisement()"
-              [disabled]="!newAd.imageFile || !newAd.title">
+              [disabled]="!canSubmitAd()">
         نشر الإعلان الآن
       </button>
     </footer>

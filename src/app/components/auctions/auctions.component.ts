@@ -8,6 +8,7 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
 import { ApiService } from '../../Services/api.service';
 import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
 import { companyLogoUrl, withCompanyLogo } from '../../Services/company-logo';
+import { auctionArabicName, auctionEnglishName } from '../../Services/bilingual';
 import Swiper from 'swiper';
 
 @Component({
@@ -26,6 +27,20 @@ export class AuctionsComponent implements OnInit, OnDestroy, AfterViewInit {
   activeAuctionsList: any[] = [];
   upcomingAuctionsList: any[] = [];
   finishedAuctionsList: any[] = [];
+
+  // النشطة: 'all' أو 'bids' أو 'none' (من غير شركة) أو رقم الشركة
+  private readonly activeBatch = 8;
+  activeLimit = this.activeBatch;
+  activeFilter = 'all';
+  private activeSwiper?: Swiper;
+  private finishedSwiper?: Swiper;
+
+  // المنتهية بتتعرض على دفعات بدل ما تنزل كلها مرة واحدة
+  private readonly finishedFirstBatch = 4;
+  private readonly finishedNextBatch = 8;
+  finishedLimit = this.finishedFirstBatch;
+  finishedFilter: 'all' | 'won' | 'noWinner' = 'all';
+  private finishedCountryId: number | null = null;
 
   selectedAuction: any = null;
   companies: any[] = [];
@@ -67,6 +82,12 @@ refreshFiltering() {
   const countryId = country.id;
   const now = new Date().getTime(); // الوقت الحالي بالملي ثانية
 
+  if (this.finishedCountryId !== countryId) {
+    this.finishedCountryId = countryId;
+    this.setFinishedFilter('all');
+    this.setActiveFilter('all');
+  }
+
   // 1. المزادات النشطة
   this.activeAuctionsList = this.allAuctions
     .filter(a => {
@@ -84,7 +105,11 @@ refreshFiltering() {
               isNotEnded &&
               isTargetNotReached; // يختفي من النشطة لو وصل للمستهدف
     })
-    .map(a => this.mapToUI(a));
+    .map(a => this.mapToUI(a))
+    .sort((a, b) => new Date(a.endTime).getTime() - new Date(b.endTime).getTime() || b.id - a.id); // اللي هيخلص الأول
+
+  // لو آخر مزاد في الفلتر المختار خلص، نرجع للكل
+  if (this.activeFilter !== 'all' && !this.activeFiltered.length) this.setActiveFilter('all');
 
   // 2. المزادات القادمة
   this.upcomingAuctionsList = this.allAuctions
@@ -108,15 +133,136 @@ refreshFiltering() {
     })
     .map(item => ({
       ...this.mapToUI(item),
+      finishedAt: this.finishedAt(item, now),
       winner: item.winner ? {
         name: item.winner.userName || 'مستخدم غير معروف',
         avatar: item.winner.userName ? item.winner.userName[0] : 'W',
         winningPoints: item.winner.winningPoints
       } : null
-    }));
+    }))
+    .sort((a, b) => b.finishedAt - a.finishedAt || b.id - a.id);
 
   this.cdr.detectChanges();
 }
+
+  // المزاد اللي وصل للمستهدف بيقفل مع آخر مزايدة، مش مع endTime
+  private finishedAt(item: any, now: number): number {
+    const endTime = new Date(item.endTime).getTime();
+    const lastBid = item.highestBidAt ? new Date(item.highestBidAt).getTime() : 0;
+    const targetReached = item.limited > 0 && (item.currentHighestBid || 0) >= item.limited;
+    if (lastBid && (targetReached || endTime > now)) return Math.min(lastBid, endTime);
+    return Math.min(endTime, now);
+  }
+
+  get activeTabs(): { key: string; label: string; count: number }[] {
+    const companies = new Map<string, { key: string; label: string; count: number }>();
+    let withBids = 0;
+    let withoutCompany = 0;
+    for (const item of this.activeAuctionsList) {
+      if (item.currentHighestBid) withBids++;
+      if (!item.companyId) {
+        withoutCompany++;
+        continue;
+      }
+      const key = String(item.companyId);
+      const tab = companies.get(key) || { key, label: this.companyOf(item)?.name || 'شركة', count: 0 };
+      tab.count++;
+      companies.set(key, tab);
+    }
+    return [
+      { key: 'all', label: 'الكل', count: this.activeAuctionsList.length },
+      { key: 'bids', label: 'عليها مزايدات', count: withBids },
+      ...[...companies.values()].sort((a, b) => b.count - a.count),
+      { key: 'none', label: 'من غير شركة', count: withoutCompany }
+    ].filter(tab => tab.key === 'all' || tab.count);
+  }
+
+  get activeFiltered(): any[] {
+    switch (this.activeFilter) {
+      case 'all': return this.activeAuctionsList;
+      case 'bids': return this.activeAuctionsList.filter(item => item.currentHighestBid);
+      case 'none': return this.activeAuctionsList.filter(item => !item.companyId);
+      default: return this.activeAuctionsList.filter(item => String(item.companyId) === this.activeFilter);
+    }
+  }
+
+  get activeVisible(): any[] {
+    return this.activeFiltered.slice(0, this.activeLimit);
+  }
+
+  get activeRemaining(): number {
+    return Math.max(0, this.activeFiltered.length - this.activeLimit);
+  }
+
+  get activeExpanded(): boolean {
+    return this.activeLimit > this.activeBatch;
+  }
+
+  setActiveFilter(filter: string) {
+    this.activeFilter = filter;
+    this.activeLimit = this.activeBatch;
+    this.activeSwiper?.slideTo(0, 0);
+  }
+
+  showMoreActive() {
+    this.activeLimit += this.activeBatch;
+  }
+
+  showLessActive(section: HTMLElement) {
+    this.activeLimit = this.activeBatch;
+    this.activeSwiper?.slideTo(0, 0);
+    section.scrollIntoView({ block: 'start' });
+  }
+
+  get finishedTabs() {
+    const won = this.finishedAuctionsList.filter(item => item.winner).length;
+    return [
+      { key: 'all' as const, label: 'الكل', count: this.finishedAuctionsList.length },
+      { key: 'won' as const, label: 'ليها فائز', count: won },
+      { key: 'noWinner' as const, label: 'من غير فائز', count: this.finishedAuctionsList.length - won }
+    ];
+  }
+
+  get finishedFiltered(): any[] {
+    if (this.finishedFilter === 'all') return this.finishedAuctionsList;
+    return this.finishedAuctionsList.filter(item => !!item.winner === (this.finishedFilter === 'won'));
+  }
+
+  get finishedVisible(): any[] {
+    return this.finishedFiltered.slice(0, this.finishedLimit);
+  }
+
+  get finishedRemaining(): number {
+    return Math.max(0, this.finishedFiltered.length - this.finishedLimit);
+  }
+
+  get finishedExpanded(): boolean {
+    return this.finishedLimit > this.finishedFirstBatch;
+  }
+
+  setFinishedFilter(filter: 'all' | 'won' | 'noWinner') {
+    this.finishedFilter = filter;
+    this.finishedLimit = this.finishedFirstBatch;
+    this.finishedSwiper?.slideTo(0, 0);
+  }
+
+  showMoreFinished() {
+    this.finishedLimit += this.finishedNextBatch;
+  }
+
+  showLessFinished(section: HTMLElement) {
+    this.finishedLimit = this.finishedFirstBatch;
+    this.finishedSwiper?.slideTo(0, 0);
+    section.scrollIntoView({ block: 'start' });
+  }
+
+  trackByAuctionId(_: number, item: any) {
+    return item.id;
+  }
+
+  trackByTab(_: number, tab: { key: string }) {
+    return tab.key;
+  }
 
   onFileSelected(event: any) {
     const file = event.target.files[0];
@@ -135,7 +281,8 @@ submitUpdate() {
 
   const payload = {
     id: this.selectedAuction.id,
-    roomName: this.selectedAuction.name,
+    roomName: this.selectedAuction.nameEn || this.selectedAuction.name,
+    roomNameAr: this.selectedAuction.nameAr || this.selectedAuction.name,
     productId: this.selectedAuction.productId || this.selectedAuction.product?.id,
     startPoints: Number(this.selectedAuction.startPoints),
     startTime: this.selectedAuction.startTime,
@@ -159,7 +306,9 @@ submitUpdate() {
   private mapToUI(item: any) {
     return {
       ...item,
-      name: item.name || item.roomName,
+      name: auctionArabicName(item),
+      nameEn: auctionEnglishName(item),
+      nameAr: auctionArabicName(item),
       officialPrice: item.product?.price || 0,
       img: item.product?.imageUrl || 'assets/images/placeholder.png',
       startPrice: item.startPoints || 0,
@@ -250,9 +399,9 @@ private calculateSeconds(endTime: string): number {
   ngAfterViewInit() { setTimeout(() => this.initSwipers(), 500); }
   private initSwipers() {
     const config = { slidesPerView: 'auto' as const, spaceBetween: 15, observer: true, observeParents: true };
-    new Swiper('.auctions-swiper', config);
+    this.activeSwiper = new Swiper('.auctions-swiper', config);
     new Swiper('.upcoming-swiper', config);
-    new Swiper('.finished-swiper', config);
+    this.finishedSwiper = new Swiper('.finished-swiper', config);
     new Swiper('.stats-swiper-mobile', config);
   }
 

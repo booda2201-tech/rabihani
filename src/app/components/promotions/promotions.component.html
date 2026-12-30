@@ -1,0 +1,536 @@
+<div class="pa-page" dir="rtl">
+  <header class="pa-header">
+    <div>
+      <span class="pa-kicker">عملاء التطبيق في كل الدول</span>
+      <h2>الدعاية وتحليلات العملاء</h2>
+      <p>تابع نشاط عملائك وأرسل لهم إشعارات على التطبيق.</p>
+    </div>
+    <div class="pa-header-actions">
+      <button type="button" class="pa-btn ghost" (click)="load(true)" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i> تحديث
+      </button>
+      <button type="button" class="pa-btn primary" (click)="compose('all')" [disabled]="!data">
+        <i class="bi bi-send-fill"></i> إرسال إشعار
+      </button>
+    </div>
+  </header>
+
+  <p class="pa-alert error" *ngIf="loadError" role="alert">
+    <span><i class="bi bi-exclamation-circle"></i> {{ loadError }}</span>
+    <button type="button" (click)="load(true)">إعادة المحاولة</button>
+  </p>
+
+  <div class="pa-kpis" *ngIf="loading && !data" aria-busy="true" aria-label="جاري تحميل البيانات">
+    <div class="pa-skeleton" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+    <div class="pa-skeleton wide"></div>
+  </div>
+
+  <ng-container *ngIf="data as d">
+    <p class="pa-alert warn" *ngIf="!d.activityAvailable" role="alert">
+      <span><i class="bi bi-exclamation-triangle"></i> تعذر تحميل بيانات المزادات، لذلك تم إخفاء شرائح المشاركة مؤقتاً.</span>
+      <button type="button" (click)="load(true)">إعادة المحاولة</button>
+    </p>
+    <p class="pa-alert warn" *ngIf="!d.ledgerAvailable" role="alert">
+      <span><i class="bi bi-exclamation-triangle"></i> تعذر تحميل سجل النقاط، لذلك الأرصدة وتواريخ التسجيل غير متاحة مؤقتاً.</span>
+      <button type="button" (click)="load(true)">إعادة المحاولة</button>
+    </p>
+
+    <section class="pa-kpis">
+      <button type="button" class="pa-kpi" *ngFor="let k of kpis" [class.link]="k.segment"
+              [style.--tone]="k.color" (click)="showSegment(k.segment)" [attr.tabindex]="k.segment ? 0 : -1">
+        <span class="pa-kpi-icon"><i class="bi" [ngClass]="k.icon"></i></span>
+        <span class="pa-kpi-text">
+          <span>{{ k.label }}</span>
+          <strong>{{ k.value }}</strong>
+          <small>{{ k.sub }}</small>
+        </span>
+      </button>
+    </section>
+
+    <nav class="pa-tabs" role="tablist">
+      <button type="button" role="tab" [class.active]="tab === 'overview'" [attr.aria-selected]="tab === 'overview'" (click)="tab = 'overview'">
+        <i class="bi bi-bar-chart-line-fill"></i> التحليلات
+      </button>
+      <button type="button" role="tab" [class.active]="tab === 'customers'" [attr.aria-selected]="tab === 'customers'" (click)="tab = 'customers'">
+        <i class="bi bi-people-fill"></i> العملاء <span>{{ num(d.customers.length) }}</span>
+      </button>
+      <button type="button" role="tab" [class.active]="tab === 'history'" [attr.aria-selected]="tab === 'history'" (click)="tab = 'history'">
+        <i class="bi bi-clock-history"></i> المرسلة <span *ngIf="history.length">{{ history.length }}</span>
+      </button>
+    </nav>
+
+    <!-- Overview -->
+    <ng-container *ngIf="tab === 'overview'">
+      <div class="pa-grid top">
+        <section class="pa-panel span-8" *ngIf="metrics.length">
+          <div class="pa-panel-head">
+            <div>
+              <h3>النشاط اليومي</h3>
+              <p><b>{{ num(chart.total) }}</b> {{ metricLabel }} خلال آخر {{ range }} يوم</p>
+            </div>
+            <div class="pa-seg">
+              <button type="button" *ngFor="let r of ranges" [class.active]="range === r" (click)="setRange(r)">{{ r }} يوم</button>
+            </div>
+          </div>
+          <div class="pa-seg inline">
+            <button type="button" *ngFor="let m of metrics" [class.active]="metric === m.id" (click)="setMetric(m.id)">{{ m.label }}</button>
+          </div>
+          <div class="pa-chart" dir="ltr">
+            <div class="pa-chart-y">
+              <span *ngFor="let t of chart.ticks" [style.top.%]="t.y / chartH * 100">{{ t.v }}</span>
+            </div>
+            <div class="pa-chart-plot" (pointermove)="onChartMove($event)" (pointerdown)="onChartMove($event)" (pointerleave)="hover = null">
+              <svg [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="paFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3b82f6" stop-opacity="0.4"></stop>
+                    <stop offset="1" stop-color="#3b82f6" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <line *ngFor="let t of chart.ticks" x1="0" [attr.x2]="chartW" [attr.y1]="t.y" [attr.y2]="t.y"></line>
+                <path [attr.d]="chart.area" fill="url(#paFill)"></path>
+                <path [attr.d]="chart.line" class="line"></path>
+              </svg>
+              <ng-container *ngIf="hover as h">
+                <span class="pa-chart-cursor" [style.left.%]="h.x / chartW * 100"></span>
+                <span class="pa-chart-dot" [style.left.%]="h.x / chartW * 100" [style.top.%]="h.y / chartH * 100"></span>
+                <span class="pa-chart-tip" dir="rtl" [style.left.%]="h.x / chartW * 100"
+                      [class.flip]="h.x > chartW / 2"><b>{{ h.value }}</b> · {{ h.label }}</span>
+              </ng-container>
+            </div>
+            <div class="pa-chart-x"><span *ngFor="let l of chart.labels; let first = first; let last = last" dir="rtl" [style.left.%]="l.x / chartW * 100" [class.first]="first && l.x === 0" [class.last]="last">{{ l.label }}</span></div>
+          </div>
+          <p class="pa-note" *ngIf="chartLimited">سجل النقاط متاح منذ {{ date(d.ledgerStart) }}.</p>
+        </section>
+
+        <section class="pa-panel span-4" *ngIf="d.activityAvailable">
+          <div class="pa-panel-head"><div><h3>مشاركة العملاء</h3><p>توزيع العملاء حسب تفاعلهم مع المزادات</p></div></div>
+          <div class="pa-donut" [style.background]="donutGradient">
+            <div><strong>{{ participationRate }}%</strong><span>نسبة المشاركة</span></div>
+          </div>
+          <ul class="pa-legend">
+            <li *ngFor="let b of donut">
+              <button type="button" [disabled]="!b.segment" (click)="showSegment(b.segment)">
+                <i [style.background]="b.color"></i><span>{{ b.label }}</span><b>{{ num(b.value) }}</b><small>{{ b.note }}</small>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="pa-panel">
+        <div class="pa-panel-head"><div><h3>شرائح العملاء</h3><p>اختر شريحة لعرض عملائها أو أرسل لهم إشعاراً مباشرة</p></div></div>
+        <div class="pa-segments">
+          <article class="pa-segment" *ngFor="let s of segments" [style.--tone]="s.color">
+            <button type="button" class="pa-segment-main" (click)="showSegment(s.id)">
+              <span class="pa-kpi-icon"><i class="bi" [ngClass]="s.icon"></i></span>
+              <span class="pa-segment-text"><strong>{{ s.label }}</strong><small>{{ s.hint }}</small></span>
+              <b>{{ num(segmentCounts[s.id]) }}</b>
+            </button>
+            <div class="pa-segment-foot">
+              <span><i class="bi bi-bell"></i> {{ num(segmentReach[s.id]) }} تصلهم الإشعارات</span>
+              <button type="button" (click)="compose(s.id)" [disabled]="!segmentReach[s.id]" [attr.aria-label]="'إرسال إلى ' + s.label">
+                <i class="bi bi-send"></i> إرسال
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="pa-grid">
+        <section class="pa-panel span-4" *ngIf="d.activityAvailable">
+          <div class="pa-panel-head"><div><h3>رحلة العميل</h3><p>النسبة من إجمالي العملاء</p></div></div>
+          <ng-container *ngTemplateOutlet="bars; context: { $implicit: funnel }"></ng-container>
+        </section>
+        <section class="pa-panel span-4" *ngIf="d.ledgerAvailable">
+          <div class="pa-panel-head"><div><h3>أرصدة النقاط</h3><p>عدد العملاء في كل شريحة رصيد</p></div></div>
+          <ng-container *ngTemplateOutlet="bars; context: { $implicit: balances }"></ng-container>
+        </section>
+        <section class="pa-panel span-4" *ngIf="d.activityAvailable">
+          <div class="pa-panel-head"><div><h3>تكرار المشاركة</h3><p>عدد المزادات لكل عميل مشارك</p></div></div>
+          <ng-container *ngTemplateOutlet="bars; context: { $implicit: frequency }"></ng-container>
+        </section>
+
+        <section class="pa-panel span-8" *ngIf="d.activityAvailable">
+          <div class="pa-panel-head">
+            <div><h3>أكثر المزادات تفاعلاً</h3><p *ngIf="countryName">مزادات {{ countryName }}</p></div>
+          </div>
+          <div class="pa-mini">
+            <div><b>{{ num(auctionSummary.live) }}</b><span>مزاد مباشر</span></div>
+            <div><b>{{ num(auctionSummary.withBids) }} من {{ num(auctionSummary.total) }}</b><span>مزادات عليها مشاركة</span></div>
+            <div><b>{{ num(auctionSummary.avgBidders) }}</b><span>متوسط المشاركين</span></div>
+            <div><b>{{ num(auctionSummary.avgBids) }}</b><span>متوسط المزايدات</span></div>
+          </div>
+          <p class="pa-none" *ngIf="!topAuctions.length">لا توجد مزايدات على مزادات هذه الدولة بعد.</p>
+          <div class="pa-rank" *ngFor="let r of topAuctions">
+            <span class="pa-thumb"><img *ngIf="r.auction.image" [src]="r.auction.image" alt="" loading="lazy"></span>
+            <div class="pa-rank-main">
+              <strong>{{ r.auction.name }}</strong>
+              <small>{{ auctionState(r.auction) }} · {{ r.people }} مشارك · {{ r.auction.bids }} مزايدة<ng-container *ngIf="r.progress !== null"> · {{ r.progress }}% من الهدف</ng-container></small>
+              <span class="pa-track"><i [style.width.%]="r.pct"></i></span>
+            </div>
+            <button type="button" class="pa-icon-btn" (click)="composeAuction(r.auction)" title="إرسال للمشاركين" aria-label="إرسال للمشاركين"><i class="bi bi-send"></i></button>
+          </div>
+        </section>
+
+        <section class="pa-panel span-4" *ngIf="d.activityAvailable">
+          <div class="pa-panel-head"><div><h3>أنشط العملاء</h3><p>حسب عدد المزادات</p></div></div>
+          <p class="pa-none" *ngIf="!topCustomers.length">لا يوجد مشاركون بعد.</p>
+          <button type="button" class="pa-person" *ngFor="let c of topCustomers; let i = index" (click)="detail = c">
+            <span class="pa-avatar">{{ i + 1 }}</span>
+            <span class="pa-person-text"><strong>{{ c.name }}</strong><small>{{ c.bids }} مزايدة · {{ c.wins }} فوز</small></span>
+            <b>{{ c.participations.length }}</b>
+          </button>
+        </section>
+
+        <section class="pa-panel span-7" *ngIf="peakHour">
+          <div class="pa-panel-head"><div><h3>أوقات نشاط العملاء</h3><p>المزايدات وعمليات جمع النقاط حسب الساعة · الذروة {{ peakHour }}</p></div></div>
+          <div class="pa-cols hours" dir="ltr">
+            <div *ngFor="let h of hours; let i = index" [title]="h.label + ': ' + h.value">
+              <span class="col"><i [style.height.%]="h.pct" [class.peak]="h.pct === 100"></i></span>
+              <small>{{ i % 4 === 2 ? h.label : '' }}</small>
+            </div>
+          </div>
+        </section>
+        <section class="pa-panel span-5" *ngIf="peakDay">
+          <div class="pa-panel-head"><div><h3>النشاط حسب اليوم</h3><p>أكثر يوم نشاطاً: {{ peakDay }}</p></div></div>
+          <div class="pa-cols days">
+            <div *ngFor="let w of weekdays" [title]="w.label + ': ' + w.value">
+              <em>{{ w.value }}</em>
+              <span class="col"><i [style.height.%]="w.pct" [class.peak]="w.pct === 100"></i></span>
+              <small>{{ w.label }}</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="pa-panel span-4" *ngIf="d.activityAvailable">
+          <div class="pa-panel-head"><div><h3>اهتمامات العملاء</h3><p>المزايدات حسب قسم المنتج</p></div></div>
+          <p class="pa-none" *ngIf="!categories.length">لا توجد بيانات بعد.</p>
+          <ng-container *ngTemplateOutlet="bars; context: { $implicit: categories }"></ng-container>
+        </section>
+        <section class="pa-panel span-4" *ngIf="d.ledgerAvailable">
+          <div class="pa-panel-head"><div><h3>الشركات الأكثر جذباً</h3><p>عدد العملاء الذين جمعوا نقاط منها</p></div></div>
+          <p class="pa-none" *ngIf="!companyBars.length">لا توجد بيانات بعد.</p>
+          <ng-container *ngTemplateOutlet="bars; context: { $implicit: companyBars }"></ng-container>
+        </section>
+        <section class="pa-panel span-4">
+          <div class="pa-panel-head"><div><h3>آخر النشاطات</h3><p>أحدث ما فعله العملاء</p></div></div>
+          <p class="pa-none" *ngIf="!feed.length">لا يوجد نشاط بعد.</p>
+          <ul class="pa-feed">
+            <li *ngFor="let a of feed" [attr.data-kind]="a.kind">
+              <button type="button" (click)="openCustomer(a.userId)">
+                <i class="bi" [ngClass]="icon(a.kind)"></i>
+                <span><strong>{{ a.customer }}</strong><small>{{ a.text }}</small></span>
+                <time>{{ ago(a.at) }}</time>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </ng-container>
+
+    <!-- Customers -->
+    <section class="pa-panel" *ngIf="tab === 'customers'">
+      <div class="pa-chips">
+        <button type="button" *ngFor="let s of segments" [class.active]="segment === s.id" [attr.aria-pressed]="segment === s.id" (click)="setSegment(s.id)">
+          {{ s.label }} <span>{{ num(segmentCounts[s.id]) }}</span>
+        </button>
+      </div>
+
+      <div class="pa-toolbar">
+        <label class="pa-search">
+          <i class="bi bi-search"></i>
+          <input type="search" [(ngModel)]="query" (ngModelChange)="applyFilters()" placeholder="ابحث بالاسم أو البريد أو الهاتف" aria-label="بحث عن عميل">
+        </label>
+        <app-modern-select [options]="deviceOptions" [(ngModel)]="deviceFilter" (ngModelChange)="applyFilters()"></app-modern-select>
+        <app-modern-select *ngIf="companyOptions.length > 1" [options]="companyOptions" [ngModel]="companyFilter || 0"
+                           (ngModelChange)="companyFilter = $event; applyFilters()"></app-modern-select>
+        <app-modern-select [options]="sortOptions" [(ngModel)]="sort" (ngModelChange)="applyFilters()"></app-modern-select>
+      </div>
+
+      <div class="pa-bulk" [class.on]="selected.size">
+        <label class="pa-check">
+          <input type="checkbox" [checked]="allFilteredSelected" (change)="toggleAll()" [disabled]="!filtered.length">
+          <span *ngIf="!selected.size">{{ num(filtered.length) }} عميل · {{ currentSegment?.hint }}</span>
+          <span *ngIf="selected.size">تم تحديد {{ num(selected.size) }} عميل</span>
+        </label>
+        <div class="pa-bulk-actions">
+          <ng-container *ngIf="selected.size; else listActions">
+            <button type="button" class="pa-btn ghost sm" (click)="selected.clear()">إلغاء التحديد</button>
+            <button type="button" class="pa-btn primary sm" (click)="composeSelected()"><i class="bi bi-send-fill"></i> إرسال للمحددين</button>
+          </ng-container>
+          <ng-template #listActions>
+            <button type="button" class="pa-btn ghost sm" *ngIf="hasExtraFilters" (click)="clearFilters()">مسح الفلاتر</button>
+            <button type="button" class="pa-btn ghost sm" (click)="exportCsv()" [disabled]="!filtered.length"><i class="bi bi-download"></i> تصدير</button>
+            <button type="button" class="pa-btn primary sm" (click)="composeFiltered()" [disabled]="!filtered.length"><i class="bi bi-send-fill"></i> إرسال لهذه القائمة</button>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="pa-table" *ngIf="rows.length; else noRows">
+        <div class="pa-tr pa-th">
+          <span></span><span>العميل</span><span>الحالة</span><span>الرصيد</span><span>المزادات</span><span>المزايدات</span><span>الفوز</span><span>آخر نشاط</span><span></span>
+        </div>
+        <div class="pa-tr" *ngFor="let c of rows; trackBy: trackCustomer" [class.sel]="selected.has(c.id)">
+          <input type="checkbox" class="pa-cb" [checked]="selected.has(c.id)" (change)="toggle(c)" [attr.aria-label]="'تحديد ' + c.name">
+          <button type="button" class="pa-who" (click)="detail = c">
+            <span class="pa-avatar">{{ c.initials }}<i class="bi" [ngClass]="c.devices ? 'bi-bell-fill on' : 'bi-bell-slash'" [title]="c.devices ? 'تصله الإشعارات' : 'لا تصله الإشعارات'"></i></span>
+            <span class="pa-person-text"><strong>{{ c.name }}</strong><small dir="ltr">{{ c.phone || c.email }}</small></span>
+          </button>
+          <span class="pa-state"><em class="pa-pill" [ngClass]="status(c).tone">{{ status(c).label }}</em></span>
+          <span data-l="الرصيد" [title]="num(c.balance)">{{ short(c.balance) }}</span>
+          <span data-l="المزادات">{{ d.activityAvailable ? c.participations.length : '—' }}</span>
+          <span data-l="المزايدات">{{ d.activityAvailable ? c.bids : '—' }}</span>
+          <span data-l="الفوز">{{ d.activityAvailable ? c.wins : '—' }}</span>
+          <span data-l="آخر نشاط" class="muted">{{ ago(c.lastActiveAt) }}</span>
+          <button type="button" class="pa-icon-btn" (click)="composeOne(c)" [disabled]="!c.devices"
+                  [title]="c.devices ? 'إرسال إشعار' : 'لا يوجد جهاز مسجل'" [attr.aria-label]="'إرسال إشعار إلى ' + c.name"><i class="bi bi-send"></i></button>
+        </div>
+      </div>
+      <ng-template #noRows>
+        <div class="pa-empty"><i class="bi bi-search"></i><h3>لا يوجد عملاء مطابقون</h3><p>جرّب شريحة أخرى أو غيّر الفلاتر.</p></div>
+      </ng-template>
+
+      <div class="pa-pager" *ngIf="pages > 1">
+        <button type="button" class="pa-btn ghost sm" (click)="goTo(page - 1)" [disabled]="page === 1"><i class="bi bi-chevron-right"></i> السابق</button>
+        <span>صفحة {{ page }} من {{ pages }}</span>
+        <button type="button" class="pa-btn ghost sm" (click)="goTo(page + 1)" [disabled]="page === pages">التالي <i class="bi bi-chevron-left"></i></button>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="pa-panel" *ngIf="tab === 'history'">
+      <div class="pa-panel-head"><div><h3>الإشعارات المرسلة</h3><p>يعرض هذا السجل الإشعارات المرسلة من هذا المتصفح فقط.</p></div></div>
+      <div class="pa-empty" *ngIf="!history.length">
+        <i class="bi bi-megaphone"></i><h3>لم ترسل أي إشعار بعد</h3><p>ابدأ بإشعار لكل العملاء أو لشريحة محددة.</p>
+        <button type="button" class="pa-btn primary" (click)="compose('all')"><i class="bi bi-send-fill"></i> إرسال إشعار</button>
+      </div>
+      <article class="pa-sent" *ngFor="let h of history">
+        <div>
+          <strong>{{ h.title }}</strong>
+          <p>{{ h.body }}</p>
+          <small>
+            <span><i class="bi bi-people"></i> {{ h.audience }} · {{ num(h.recipients) }} عميل</span>
+            <span *ngIf="h.delivered !== null"><i class="bi bi-check2-circle"></i> وصل {{ num(h.delivered) }}</span>
+            <span *ngIf="h.failed"><i class="bi bi-x-circle"></i> فشل {{ num(h.failed) }}</span>
+            <span><i class="bi bi-box-arrow-up-left"></i> {{ h.target }}</span>
+            <span><i class="bi bi-clock"></i> {{ dateTime(h.sentAt) }}</span>
+          </small>
+        </div>
+        <button type="button" class="pa-btn ghost sm" (click)="reuse(h)"><i class="bi bi-arrow-repeat"></i> إعادة الاستخدام</button>
+      </article>
+    </section>
+  </ng-container>
+</div>
+
+<ng-template #bars let-list>
+  <div class="pa-bars">
+    <div class="pa-bar" *ngFor="let b of list" [class.link]="b.segment" (click)="showSegment(b.segment)">
+      <div><span><bdi>{{ b.label }}</bdi></span><span><b>{{ num(b.value) }}</b> <small>{{ b.note }}</small></span></div>
+      <span class="pa-track"><i [style.width.%]="b.pct" [style.background]="b.color"></i></span>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Customer details -->
+<div class="pa-overlay side" dir="rtl" *ngIf="detail as c" (click)="detail = null">
+  <aside class="pa-modal drawer" role="dialog" aria-modal="true" aria-label="تفاصيل العميل" (click)="$event.stopPropagation()">
+    <header>
+      <div class="pa-who static">
+        <span class="pa-avatar lg">{{ c.initials }}</span>
+        <span class="pa-person-text"><strong>{{ c.name }}</strong><em class="pa-pill" [ngClass]="status(c).tone">{{ status(c).label }}</em></span>
+      </div>
+      <button type="button" class="pa-close" (click)="detail = null" aria-label="إغلاق"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div class="pa-modal-body">
+      <dl class="pa-info">
+        <div><dt>البريد</dt><dd dir="ltr">{{ c.email || '—' }}</dd></div>
+        <div><dt>الهاتف</dt><dd dir="ltr">{{ c.phone || '—' }}</dd></div>
+        <div><dt>تاريخ التسجيل</dt><dd>{{ c.joinedAt ? date(c.joinedAt) : (data?.ledgerStart ? 'قبل ' + date(data!.ledgerStart) : '—') }}</dd></div>
+        <div><dt>الإشعارات</dt><dd>{{ c.devices ? 'مفعّلة (' + c.devices + ' جهاز)' : 'لا يوجد جهاز مسجل' }}</dd></div>
+      </dl>
+      <div class="pa-mini three">
+        <div><b>{{ short(c.balance) }}</b><span>الرصيد</span></div>
+        <div><b>{{ c.participations.length }}</b><span>مزادات</span></div>
+        <div><b>{{ c.bids }}</b><span>مزايدات</span></div>
+        <div><b>{{ c.wins }}</b><span>مرات الفوز</span></div>
+        <div><b>{{ short(c.pointsBid) }}</b><span>نقاط المزايدات</span></div>
+        <div><b>{{ short(c.earned) }}</b><span>نقاط من الشركات</span></div>
+      </div>
+      <h4>المزادات المشارك فيها</h4>
+      <p class="pa-none" *ngIf="!c.participations.length">لم يشارك هذا العميل في أي مزاد بعد.</p>
+      <div class="pa-rank" *ngFor="let p of c.participations">
+        <span class="pa-thumb"><img *ngIf="auction(p.roomId)?.image" [src]="auction(p.roomId)?.image" alt="" loading="lazy"></span>
+        <div class="pa-rank-main">
+          <strong>{{ auction(p.roomId)?.name || 'مزاد #' + p.roomId }}</strong>
+          <small>{{ auctionState(auction(p.roomId)) }} · {{ p.bids }} مزايدة · {{ short(p.points) }} نقطة · {{ date(p.lastAt) }}</small>
+        </div>
+        <em class="pa-pill gold" *ngIf="p.won"><i class="bi bi-trophy-fill"></i> فاز</em>
+      </div>
+      <h4 *ngIf="c.activity.length">سجل النشاط</h4>
+      <ul class="pa-feed">
+        <li *ngFor="let a of c.activity | slice:0:20" [attr.data-kind]="a.kind">
+          <div><i class="bi" [ngClass]="icon(a.kind)"></i><span><strong>{{ a.text }}</strong><small>{{ dateTime(a.at) }}</small></span>
+            <time dir="ltr" *ngIf="a.points !== null">{{ a.kind === 'bid' || a.kind === 'win' ? short(a.points) : signed(a.points) }}</time></div>
+        </li>
+      </ul>
+    </div>
+    <footer>
+      <button type="button" class="pa-btn primary" (click)="composeOne(c)" [disabled]="!c.devices">
+        <i class="bi bi-send-fill"></i> {{ c.devices ? 'إرسال إشعار لهذا العميل' : 'لا يمكن إرسال إشعار لهذا العميل' }}
+      </button>
+    </footer>
+  </aside>
+</div>
+
+<!-- Composer -->
+<div class="pa-overlay" dir="rtl" *ngIf="composerOpen">
+  <div class="pa-modal composer" [class.small]="confirming" role="dialog" aria-modal="true" aria-label="إرسال إشعار">
+    <header>
+      <h3>{{ confirming ? 'تأكيد الإرسال' : 'إرسال إشعار' }}</h3>
+      <button type="button" class="pa-close" (click)="closeComposer()" [disabled]="sending" aria-label="إغلاق"><i class="bi bi-x-lg"></i></button>
+    </header>
+
+    <ng-container *ngIf="!confirming; else confirmStep">
+      <div class="pa-modal-body">
+        <div class="pa-compose">
+          <div class="pa-compose-form">
+            <div class="pa-field">
+              <span>الجمهور</span>
+              <div class="pa-seg inline">
+                <button type="button" [class.active]="!isPicking" (click)="setPicking(false)"><i class="bi bi-people"></i> مجموعة عملاء</button>
+                <button type="button" [class.active]="isPicking" (click)="setPicking(true)"><i class="bi bi-person-check"></i> تحديد عملاء معينين</button>
+              </div>
+
+              <ng-container *ngIf="!isPicking">
+                <app-modern-select [options]="audienceOptions" [(ngModel)]="form.audience" (ngModelChange)="updateAudience()"></app-modern-select>
+                <div class="pa-reach-row">
+                  <small class="pa-reach" [class.bad]="!reachable.length">
+                    <i class="bi bi-bell-fill"></i> سيصل إلى <b>{{ num(reachable.length) }}</b> من {{ num(audience.length) }} عميل
+                    <ng-container *ngIf="audience.length > reachable.length"> · {{ num(audience.length - reachable.length) }} بدون جهاز مسجل</ng-container>
+                  </small>
+                  <button type="button" class="pa-link" *ngIf="reachable.length" (click)="customizeGroup()">تعديل القائمة</button>
+                </div>
+              </ng-container>
+
+              <div class="pa-picker" *ngIf="isPicking">
+                <div class="pa-picked" *ngIf="reachable.length">
+                  <span *ngFor="let c of reachable | slice:0:8; trackBy: trackCustomer">
+                    <bdi>{{ c.name }}</bdi>
+                    <button type="button" (click)="togglePick(c)" [attr.aria-label]="'إزالة ' + c.name"><i class="bi bi-x"></i></button>
+                  </span>
+                  <button type="button" class="more" *ngIf="reachable.length > 8" (click)="showPickedOnly(true)">+{{ num(reachable.length - 8) }}</button>
+                </div>
+                <label class="pa-search">
+                  <i class="bi bi-search"></i>
+                  <input type="search" [(ngModel)]="pickQuery" (ngModelChange)="filterPicker()" placeholder="ابحث بالاسم أو البريد أو الهاتف" aria-label="بحث لاختيار عميل">
+                </label>
+                <div class="pa-picker-bar">
+                  <div class="pa-seg">
+                    <button type="button" [class.active]="!pickOnlySelected" (click)="showPickedOnly(false)">الكل</button>
+                    <button type="button" [class.active]="pickOnlySelected" (click)="showPickedOnly(true)" [disabled]="!picked.size">المحددون ({{ num(picked.size) }})</button>
+                  </div>
+                  <div>
+                    <button type="button" class="pa-link" *ngIf="pickableCount" (click)="pickAllMatches()">تحديد الكل ({{ num(pickableCount) }})</button>
+                    <button type="button" class="pa-link" *ngIf="picked.size" (click)="clearPicked()">مسح التحديد</button>
+                  </div>
+                </div>
+                <div class="pa-picker-list">
+                  <label class="pa-pick" *ngFor="let c of pickRows; trackBy: trackCustomer" [class.on]="picked.has(c.id)" [class.off]="!c.devices">
+                    <input type="checkbox" [checked]="picked.has(c.id)" [disabled]="!c.devices" (change)="togglePick(c)">
+                    <span class="pa-avatar">{{ c.initials }}</span>
+                    <span class="pa-person-text"><strong>{{ c.name }}</strong><small dir="ltr">{{ c.phone || c.email }}</small></span>
+                    <em class="pa-pill" *ngIf="c.devices && data?.activityAvailable" [ngClass]="status(c).tone">{{ status(c).label }}</em>
+                    <em class="pa-pill muted" *ngIf="!c.devices"><i class="bi bi-bell-slash"></i> لا تصله الإشعارات</em>
+                  </label>
+                  <button type="button" class="pa-link pa-pick-more" *ngIf="pickMatches.length > pickLimit" (click)="showMorePicks()">عرض المزيد ({{ num(pickMatches.length - pickLimit) }})</button>
+                  <p class="pa-none" *ngIf="!pickMatches.length">لا يوجد عملاء مطابقون.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pa-field">
+              <span>قوالب جاهزة</span>
+              <div class="pa-chips">
+                <button type="button" [class.active]="!form.template" (click)="clearTemplate()"><i class="bi bi-pencil"></i> رسالة مخصصة</button>
+                <button type="button" *ngFor="let t of templates" [class.active]="form.template === t.id" (click)="applyTemplate(t)"><i class="bi" [ngClass]="t.icon"></i> {{ t.label }}</button>
+              </div>
+            </div>
+
+            <div class="pa-row">
+              <label class="pa-field"><span>العنوان بالعربي <em>{{ form.title.length }}/{{ titleMax }}</em></span>
+                <input [(ngModel)]="form.title" [maxlength]="titleMax" (focus)="previewLang = 'ar'" placeholder="مثال: تحديث جديد للتطبيق"></label>
+              <label class="pa-field"><span>العنوان بالإنجليزي (اختياري) <em>{{ form.titleEn.length }}/{{ titleMax }}</em></span>
+                <input dir="ltr" [(ngModel)]="form.titleEn" [maxlength]="titleMax" (focus)="previewLang = 'en'" placeholder="New app update"></label>
+            </div>
+            <div class="pa-row">
+              <label class="pa-field"><span>الرسالة بالعربي <em>{{ form.body.length }}/{{ bodyMax }}</em></span>
+                <textarea rows="4" [(ngModel)]="form.body" [maxlength]="bodyMax" (focus)="previewLang = 'ar'" placeholder="اكتب نص الإشعار"></textarea></label>
+              <label class="pa-field"><span>الرسالة بالإنجليزي (اختياري) <em>{{ form.bodyEn.length }}/{{ bodyMax }}</em></span>
+                <textarea rows="4" dir="ltr" [(ngModel)]="form.bodyEn" [maxlength]="bodyMax" (focus)="previewLang = 'en'" placeholder="Write the notification text"></textarea></label>
+            </div>
+
+            <div class="pa-field">
+              <span>عند الضغط على الإشعار</span>
+              <div class="pa-seg inline">
+                <button type="button" [class.active]="form.target === 'none'" (click)="form.target = 'none'">فتح التطبيق</button>
+                <button type="button" [class.active]="form.target === 'room'" (click)="form.target = 'room'" [disabled]="!roomOptions.length">فتح مزاد</button>
+                <button type="button" [class.active]="form.target === 'link'" (click)="form.target = 'link'">فتح رابط</button>
+              </div>
+              <app-modern-select *ngIf="form.target === 'room'" [options]="roomOptions" [(ngModel)]="form.roomId" [searchable]="true"
+                                 placeholder="اختر المزاد" searchPlaceholder="ابحث عن مزاد..."></app-modern-select>
+              <input *ngIf="form.target === 'link'" type="url" dir="ltr" [(ngModel)]="form.link" placeholder="https://play.google.com/..." aria-label="الرابط">
+            </div>
+          </div>
+
+          <div class="pa-preview">
+            <div class="pa-seg">
+              <button type="button" [class.active]="previewLang === 'ar'" (click)="previewLang = 'ar'">عربي</button>
+              <button type="button" [class.active]="previewLang === 'en'" (click)="previewLang = 'en'">English</button>
+            </div>
+            <div class="pa-phone">
+              <span class="pa-phone-time">9:41</span>
+              <ng-container *ngTemplateOutlet="push"></ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="pa-alert error in-form" *ngIf="sendError" role="alert">{{ sendError }}</p>
+      <footer>
+        <button type="button" class="pa-btn primary" (click)="review()"><i class="bi bi-send-fill"></i> متابعة الإرسال</button>
+        <button type="button" class="pa-btn ghost" (click)="closeComposer()">إلغاء</button>
+      </footer>
+    </ng-container>
+
+    <ng-template #confirmStep>
+      <div class="pa-modal-body">
+        <div class="pa-confirm">
+          <i class="bi bi-megaphone-fill"></i>
+          <strong>{{ num(reachable.length) }} عميل</strong>
+          <p>{{ isBroadcast ? 'سيصل هذا الإشعار إلى جميع مستخدمي التطبيق.' : 'سيصل هذا الإشعار إلى: ' + audienceLabel + '.' }} لا يمكن التراجع بعد الإرسال.</p>
+        </div>
+        <ng-container *ngTemplateOutlet="push"></ng-container>
+        <dl class="pa-info"><div><dt>عند الضغط</dt><dd>{{ targetLabel }}</dd></div></dl>
+      </div>
+      <footer>
+        <button type="button" class="pa-btn primary" (click)="send()" [disabled]="sending">
+          <i class="bi" [ngClass]="sending ? 'bi-arrow-repeat spin' : 'bi-check-lg'"></i> {{ sending ? 'جاري الإرسال...' : 'تأكيد وإرسال' }}
+        </button>
+        <button type="button" class="pa-btn ghost" (click)="confirming = false" [disabled]="sending">رجوع</button>
+      </footer>
+    </ng-template>
+  </div>
+</div>
+
+<ng-template #push>
+  <div class="pa-push" [attr.dir]="previewLang === 'en' ? 'ltr' : 'rtl'">
+    <span class="pa-push-logo">R</span>
+    <div>
+      <small>{{ previewLang === 'en' ? 'Rabahni · now' : 'ربحني · الآن' }}</small>
+      <strong>{{ previewTitle }}</strong>
+      <p>{{ previewBody }}</p>
+    </div>
+  </div>
+</ng-template>
+
+<div class="pa-toast" dir="rtl" role="status" *ngIf="toast"><i class="bi bi-check-circle-fill"></i> {{ toast }}</div>

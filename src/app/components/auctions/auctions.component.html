@@ -35,13 +35,23 @@
     </div>
   </div>
 
-  <div class="header d-flex align-items-center justify-content-between mb-4">
+  <div class="list-head" #activeSection>
     <h4 class="section-title">المزادات النشطة حالياً</h4>
+    <div class="list-tabs" *ngIf="activeAuctionsList.length">
+      <button type="button" *ngFor="let tab of activeTabs; trackBy: trackByTab"
+              [class.active]="activeFilter === tab.key"
+              [attr.aria-pressed]="activeFilter === tab.key"
+              (click)="setActiveFilter(tab.key)">
+        {{ tab.label }} <span>{{ tab.count }}</span>
+      </button>
+    </div>
   </div>
 
-  <div class="swiper-container auctions-swiper mb-5">
+  <p class="list-empty" *ngIf="!isLoading && !activeFiltered.length">مفيش مزادات نشطة دلوقتي.</p>
+
+  <div class="swiper-container auctions-swiper">
     <div class="swiper-wrapper">
-      <div class="swiper-slide" *ngFor="let item of activeAuctionsList">
+      <div class="swiper-slide" *ngFor="let item of activeVisible; trackBy: trackByAuctionId">
         <div class="auction-mini-card">
           <div class="card-top">
             <div class="modern-timer">
@@ -65,6 +75,7 @@
           </div>
           <div class="card-main">
             <h5 class="product-name">{{ item.name }}</h5>
+            <small class="product-name-en" *ngIf="item.nameEn">{{ item.nameEn }}</small>
             <div class="company-chip" *ngIf="companyOf(item) as company">
               <img *ngIf="company.imageUrl" [src]="company.imageUrl" [alt]="company.name">
               <span>{{ company.name }}</span>
@@ -110,7 +121,14 @@
     </div>
   </div>
 
-  <div class="header d-flex align-items-center justify-content-between mb-4">
+  <div class="list-more" *ngIf="activeRemaining || activeExpanded">
+    <button type="button" class="more" *ngIf="activeRemaining" (click)="showMoreActive()">
+      عرض المزيد <span>باقي {{ activeRemaining }}</span>
+    </button>
+    <button type="button" *ngIf="activeExpanded" (click)="showLessActive(activeSection)">عرض أقل</button>
+  </div>
+
+  <div class="header d-flex align-items-center justify-content-between mt-5 mb-4">
     <h4 class="section-title">مزادات تبدأ قريباً</h4>
   </div>
 
@@ -129,6 +147,7 @@
 
             <div class="card-main p-3">
               <h5 class="product-name text-white text-center mb-3">{{ item.name }}</h5>
+              <small class="product-name-en d-block text-center" *ngIf="item.nameEn">{{ item.nameEn }}</small>
               <div class="company-chip mx-auto" *ngIf="companyOf(item) as company">
                 <img *ngIf="company.imageUrl" [src]="company.imageUrl" [alt]="company.name">
                 <span>{{ company.name }}</span>
@@ -167,17 +186,27 @@
     </div>
   </div>
 
-  <div class="header d-flex align-items-center justify-content-between mb-4">
+  <div class="list-head" #finishedSection>
     <h4 class="section-title">مزادات منتهية</h4>
+    <div class="list-tabs" *ngIf="finishedAuctionsList.length">
+      <button type="button" *ngFor="let tab of finishedTabs; trackBy: trackByTab"
+              [class.active]="finishedFilter === tab.key"
+              [attr.aria-pressed]="finishedFilter === tab.key"
+              (click)="setFinishedFilter(tab.key)">
+        {{ tab.label }} <span>{{ tab.count }}</span>
+      </button>
+    </div>
   </div>
 
-  <div class="swiper-container finished-swiper mb-5">
+  <p class="list-empty" *ngIf="!isLoading && !finishedFiltered.length">مفيش مزادات منتهية هنا.</p>
+
+  <div class="swiper-container finished-swiper">
     <div class="swiper-wrapper">
-      <div class="swiper-slide" *ngFor="let item of finishedAuctionsList">
+      <div class="swiper-slide" *ngFor="let item of finishedVisible; trackBy: trackByAuctionId">
         <div class="auction-mini-card finished-card h-100">
           <div class="card-top d-flex justify-content-between align-items-center p-3">
             <span class="finished-tag px-2 py-1 rounded">
-              <i class="bi bi-clock-history me-1"></i> منتهي
+              <i class="bi bi-clock-history me-1"></i> انتهى {{ item.finishedAt | date:'d/M/yyyy' }}
             </span>
             <div class="target-price text-start">
               <small class="text-muted d-block">السعر النهائي</small>
@@ -194,6 +223,7 @@
           </div>
           <div class="card-main p-3 text-center">
             <h5 class="product-name text-white mb-3">مزاد: {{ item.name }}</h5>
+            <small class="product-name-en d-block mb-3" *ngIf="item.nameEn">{{ item.nameEn }}</small>
             <div class="company-chip" *ngIf="companyOf(item) as company">
               <img *ngIf="company.imageUrl" [src]="company.imageUrl" [alt]="company.name">
               <span>{{ company.name }}</span>
@@ -222,6 +252,13 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="list-more" *ngIf="finishedRemaining || finishedExpanded">
+    <button type="button" class="more" *ngIf="finishedRemaining" (click)="showMoreFinished()">
+      عرض المزيد <span>باقي {{ finishedRemaining }}</span>
+    </button>
+    <button type="button" *ngIf="finishedExpanded" (click)="showLessFinished(finishedSection)">عرض أقل</button>
   </div>
 </div>
 
@@ -254,10 +291,14 @@
         </div>
       </div>
 
-      <div class="form-row">
+      <div class="form-row split">
         <div class="form-group">
-          <label>اسم غرفة المزاد</label>
-          <input type="text" [(ngModel)]="selectedAuction.name" name="name" required>
+          <label>اسم المزاد بالعربي</label>
+          <input type="text" [(ngModel)]="selectedAuction.nameAr" name="nameAr" required>
+        </div>
+        <div class="form-group">
+          <label>Auction name in English</label>
+          <input type="text" [(ngModel)]="selectedAuction.nameEn" name="nameEn" dir="ltr" required>
         </div>
       </div>
 

@@ -12,6 +12,12 @@ import {
 import { gsap } from 'gsap';
 import { register } from 'swiper/element/bundle';
 import { ApiService } from '../../Services/api.service';
+import {
+  adArabicDescription,
+  adArabicTitle,
+  adEnglishDescription,
+  adEnglishTitle,
+} from '../../Services/bilingual';
 
 register();
 
@@ -37,9 +43,11 @@ export class AdvertisementsComponent
   showAddModal = false;
 newAd = {
   title: '',
-  highestBid: 0,
-  imageFile: null as File | null, // لتخزين الملف الفعلي
-  imagePreview: '' // للمعاينة فقط في الـ HTML
+  titleAr: '',
+  description: '',
+  descriptionAr: '',
+  imageFile: null as File | null,
+  imagePreview: ''
 };
   selectedFile: File | null = null;
   isMobile: boolean = false;
@@ -73,19 +81,46 @@ newAd = {
 loadAds() {
   this.apiService.getAdvertisements().subscribe({
     next: (data) => {
-      this.advertisements = data;
-      this.ads.set(data); // دي اللي بتشغل الـ filteredAds()
+      const list = Array.isArray(data) ? data : (data?.value || data?.data || []);
+      this.advertisements = list;
+      this.ads.set(list);
     },
     error: (err) => console.error('Error fetching ads:', err),
   });
+}
+
+get visibleAds(): any[] {
+  const countryId = this.selectedCountry()?.id;
+  if (!countryId) return this.advertisements;
+  return this.advertisements.filter((ad) => !ad.countryId || Number(ad.countryId) === Number(countryId));
+}
+
+arabicTitle(ad: any): string {
+  return adArabicTitle(ad);
+}
+
+englishTitle(ad: any): string {
+  return adEnglishTitle(ad);
+}
+
+arabicDescription(ad: any): string {
+  return adArabicDescription(ad);
+}
+
+englishDescription(ad: any): string {
+  return adEnglishDescription(ad);
+}
+
+canSubmitAd(): boolean {
+  return !!(this.newAd.imageFile && this.newAd.titleAr.trim() && this.newAd.title.trim());
 }
 
   deleteAd(id: number) {
     if (confirm('هل أنت متأكد من حذف هذا الإعلان؟')) {
       this.apiService.deleteAdvertisement(id).subscribe({
         next: () => {
-          // تحديث الواجهة بحذف العنصر من الـ Signal
           this.ads.set(this.ads().filter((ad) => ad.id !== id));
+          this.advertisements = this.advertisements.filter((ad) => ad.id !== id);
         },
         error: (err) => console.error('Delete failed:', err),
       });
@@ -95,6 +130,7 @@ loadAds() {
   updateComponentData() {
     this.selectedCountry.set(this.getSavedCountry());
     this.currentIndex = 0;
+    this.loadAds();
   }
 
   @HostListener('window:resize', ['$event'])
@@ -159,30 +195,23 @@ loadAds() {
 }
 
 addNewAdvertisement() {
-  if (!this.newAd.title || !this.newAd.imageFile) return;
+  if (!this.canSubmitAd() || !this.newAd.imageFile) return;
 
   const formData = new FormData();
-
-  // الأسماء لازم تطابق الـ Backend (الـ Postman وضح إن Image مطلوبة)
-  formData.append('Title', this.newAd.title);
-  formData.append('HighestBid', this.newAd.highestBid.toString());
+  formData.append('Title', this.newAd.title.trim());
+  formData.append('TitleAr', this.newAd.titleAr.trim());
+  formData.append('Description', this.newAd.description.trim());
+  formData.append('DescriptionAr', this.newAd.descriptionAr.trim());
   formData.append('Image', this.newAd.imageFile);
 
-  // إضافة كود الدولة عشان الإعلان يظهر في الدولة الصح
-  formData.append('CountryCode', this.selectedCountry().code);
+  const countryId = this.selectedCountry()?.id;
+  if (countryId) formData.append('CountryId', String(countryId));
 
   this.apiService.addAdvertisement(formData).subscribe({
     next: (res) => {
-      console.log('تم النشر بنجاح', res);
-
-      // 1. تحديث القائمة فوراً بدون عمل Refresh للصفحة
       this.ads.set([...this.ads(), res]);
       this.advertisements = [...this.advertisements, res];
-
-      // 2. تصفير البيانات لإضافة إعلان جديد لاحقاً
       this.resetNewAdForm();
-
-      // 3. قفل المودال
       this.closeModal();
     },
     error: (err) => {
@@ -196,7 +225,9 @@ addNewAdvertisement() {
 resetNewAdForm() {
   this.newAd = {
     title: '',
-    highestBid: 0,
+    titleAr: '',
+    description: '',
+    descriptionAr: '',
     imageFile: null,
     imagePreview: ''
   };

@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { ApiService } from '../../Services/api.service';
 import { CompanyAuctionRenewalService } from '../../Services/company-auction-renewal.service';
 import { companyLogoUrl, withCompanyLogo } from '../../Services/company-logo';
+import { auctionArabicName, auctionEnglishName, productArabicName, productEnglishName } from '../../Services/bilingual';
 
 @Component({
   selector: 'app-home',
@@ -33,6 +34,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   newAuctionObj: any = {
     id: null,
     name: '',
+    nameAr: '',
     productId: null,
     companyId: null,
     startPoints: 0,
@@ -105,7 +107,8 @@ private mapToUI(item: any) {
 
   return {
     ...item,
-    name: item.name || item.roomName,
+    name: auctionArabicName(item),
+    nameEn: auctionEnglishName(item),
     officialPrice: item.product?.price || 0,
     currency: item.product?.currency || this.selectedCountry?.currency || 'نقطة',
     img: item.img || item.product?.imageUrl || 'assets/images/placeholder.png',
@@ -132,7 +135,8 @@ private mapToUI(item: any) {
     this.isEditMode = true;
     this.newAuctionObj = {
       id: item.id,
-      name: item.name,
+      name: item.nameEn || item.name,
+      nameAr: item.name,
       productId: item.productId || item.product?.id,
       startPoints: item.startPrice,
       targetPoints: item.targetPrice,
@@ -153,6 +157,7 @@ submitNewAuction() {
 
   const payload = {
     roomName: this.newAuctionObj.name,
+    roomNameAr: this.newAuctionObj.nameAr,
     productId: this.newAuctionObj.productId,
     startPoints: Number(this.newAuctionObj.startPoints),
     // تحويل الوقت المختار إلى ISO قبل الإرسال
@@ -241,8 +246,8 @@ private formatDateForInput(dateStr: string) {
   get productSelectOptions() {
     return (this.allProducts || []).map(prod => ({
       value: prod.id,
-      label: prod.name,
-      hint: prod.categoryName || prod.category?.name || '',
+      label: productArabicName(prod),
+      hint: productEnglishName(prod) || prod.categoryNameAr || prod.categoryName || prod.category?.name || '',
       image: prod.imageUrl || prod.image || '',
       icon: 'bi-box-seam'
     }));
@@ -252,7 +257,8 @@ private formatDateForInput(dateStr: string) {
     this.newAuctionObj.productId = id;
     const prod = this.allProducts.find(p => String(p.id) === String(id));
     if (!prod) return;
-    this.newAuctionObj.name = prod.name;
+    this.newAuctionObj.name = productEnglishName(prod) || prod.name;
+    this.newAuctionObj.nameAr = productArabicName(prod);
     this.newAuctionObj.img = prod.imageUrl;
     this.applyProductPoints(prod);
   }
@@ -275,7 +281,7 @@ private formatDateForInput(dateStr: string) {
   closeModal() { this.showAddModal = false; this.resetForm(); }
 
   resetForm() {
-    this.newAuctionObj = { id: null, name: '', productId: null, companyId: null, startPoints: 0, targetPoints: 0, startTime: '', endTime: '', img: '' };
+    this.newAuctionObj = { id: null, name: '', nameAr: '', productId: null, companyId: null, startPoints: 0, targetPoints: 0, startTime: '', endTime: '', img: '' };
     this.selectedFile = null;
   }
 
@@ -286,6 +292,8 @@ private formatDateForInput(dateStr: string) {
       if (this.selectedCountry.id !== country.id) {
         this.selectedCountry = country;
         this.loadData();
+      } else if (this.selectedCountry.name !== country.name) {
+        this.selectedCountry = country;
       }
     }
   }

@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../Services/api.service';
 import { ChangeDetectorRef } from '@angular/core';
 import { ModernSelectComponent } from '../modern-select/modern-select.component';
+import { categoryArabicName, hasArabic, productArabicDescription, productArabicName, productEnglishName } from '../../Services/bilingual';
 
 register();
 
@@ -50,20 +51,24 @@ export class ProductListComponent implements OnInit {
   // --- كائنات المزامنة للمودال ---
 newProduct: any = {
     name: '',
+    nameAr: '',
     category: { id: 0, name: '' },
     price: null,
     quantity: 1,
-    description: ''
+    description: '',
+    descriptionAr: ''
   };
 
 
   currentProduct: any = {
     id: 0,
     name: '',
+    nameAr: '',
     price: 0,
     quantity: 0,
     categoryId: 0,
     description: '',
+    descriptionAr: '',
     image: ''
   };
 
@@ -74,12 +79,14 @@ newProduct: any = {
   isAddCategoryModalOpen = signal(false);
   isCountryModalOpen = signal(false);
   newCategoryName: string = '';
+  newCategoryNameAr: string = '';
   newCategoryDescription: string = '';
+  newCategoryDescriptionAr: string = '';
   selectedFile: File | null = null;
   selectedEditFile: File | null = null;
   categoryImagePreview: string | null = null;
   isEditCategoryModalOpen = signal(false);
-  editCategoryData: any = { id: 0, name: '', description: '' };
+  editCategoryData: any = { id: 0, name: '', nameAr: '', description: '', descriptionAr: '' };
   editCategoryFile: File | null = null;
   editCategoryImagePreview: string | null = null;
 
@@ -167,7 +174,11 @@ applyFilters() {
 
   // 3. فلترة البحث
   if (this.filterSearchTerm) {
-    list = list.filter(p => p.name.toLowerCase().includes(this.filterSearchTerm.toLowerCase()));
+    const term = this.filterSearchTerm.toLowerCase();
+    list = list.filter(p =>
+      (p.name || '').toLowerCase().includes(term) ||
+      (p.nameAr || '').toLowerCase().includes(term)
+    );
   }
 
   // 4. فلترة التاريخ
@@ -204,7 +215,7 @@ get pagedProducts(): any[] {
 get categorySelectOptions() {
   return (this.categories || []).map((cat: any) => ({
     value: cat,
-    label: cat.name,
+    label: categoryArabicName(cat),
     icon: 'bi-grid'
   }));
 }
@@ -212,7 +223,7 @@ get categorySelectOptions() {
 get editCategorySelectOptions() {
   return (this.categories || []).map((cat: any) => ({
     value: cat.id,
-    label: cat.name,
+    label: categoryArabicName(cat),
     icon: 'bi-grid'
   }));
 }
@@ -337,18 +348,21 @@ setCategory(cat: any) {
   // --- إدارة المنتجات ---
 // تأكد من تحديث دالة الإضافة والتعديل لضمان قراءة البيانات صح
 confirmAddProduct() {
-  if (!this.newProduct.name || !this.newProduct.category?.id || !this.newProduct.price) {
-    alert('برجاء إكمال البيانات الأساسية');
+  if (!this.newProduct.name || !this.newProduct.nameAr || !this.newProduct.category?.id || !this.newProduct.price) {
+    alert('برجاء إدخال اسم المنتج بالعربي والإنجليزي وباقي البيانات الأساسية');
     return;
   }
 
   // استخدام FormData بدلاً من Object عادي لحل خطأ 415
   const formData = new FormData();
   formData.append('Name', this.newProduct.name);
+  formData.append('NameAr', this.newProduct.nameAr);
   formData.append('Price', this.newProduct.price.toString());
   formData.append('Quantity', (this.newProduct.quantity || 1).toString());
   formData.append('CategoryId', this.newProduct.category.id.toString());
   formData.append('Description', this.newProduct.description || '');
+  formData.append('DescriptionAr', this.newProduct.descriptionAr || '');
+  formData.append('CountryId', this.currentCountryId());
   formData.append('CountryCode', this.selectedCountry().code);
 
   if (this.selectedFile) {
@@ -370,14 +384,21 @@ confirmAddProduct() {
 
 saveProduct() {
   if (!this.currentProduct.id) return;
+  if (!this.currentProduct.name || !this.currentProduct.nameAr) {
+    alert('برجاء إدخال اسم المنتج بالعربي والإنجليزي');
+    return;
+  }
 
   const formData = new FormData();
   // إرسال البيانات الأساسية
   formData.append('Id', this.currentProduct.id.toString());
   formData.append('Name', this.currentProduct.name);
+  formData.append('NameAr', this.currentProduct.nameAr || '');
   formData.append('Price', this.currentProduct.price.toString());
   formData.append('CategoryId', this.currentProduct.categoryId.toString());
   formData.append('Description', this.currentProduct.description || '');
+  formData.append('DescriptionAr', this.currentProduct.descriptionAr || '');
+  formData.append('CountryId', this.currentCountryId());
   formData.append('CountryCode', this.selectedCountry().code);
 
   // الجزء الخاص بالصورة: نستخدم selectedEditFile الذي يتم تعيينه في onEditImagePicked
@@ -403,10 +424,12 @@ saveProduct() {
   resetNewProduct() {
     this.newProduct = {
       name: '',
+      nameAr: '',
       category: { id: 0, name: '' },
       price: null,
       quantity: 1,
-      description: ''
+      description: '',
+      descriptionAr: ''
     };
     this.newProductImage = '';
   }
@@ -423,14 +446,16 @@ saveProduct() {
   }
 
 confirmAddCategory() {
-  if (!this.newCategoryName || !this.selectedFile) {
-    alert('برجاء اختيار صورة واسم للقسم');
+  if (!this.newCategoryName || !this.newCategoryNameAr || !this.selectedFile) {
+    alert('برجاء اختيار صورة واسم القسم بالعربي والإنجليزي');
     return;
   }
 
   const formData = new FormData();
   formData.append('Name', this.newCategoryName);
+  formData.append('NameAr', this.newCategoryNameAr);
   formData.append('Description', this.newCategoryDescription || '');
+  formData.append('DescriptionAr', this.newCategoryDescriptionAr || '');
   // تأكد من مطابقة مسمى "Icon" المطلوب في خطأ الـ API
   formData.append('Icon', this.selectedFile);
 
@@ -450,7 +475,9 @@ confirmAddCategory() {
 
 resetCategoryForm() {
   this.newCategoryName = '';
+  this.newCategoryNameAr = '';
   this.newCategoryDescription = '';
+  this.newCategoryDescriptionAr = '';
   this.categoryImagePreview = null;
   this.selectedFile = null;
 }
@@ -516,8 +543,14 @@ onEditImagePicked(event: any) {
   closeAddModal() { this.isAddModalOpen.set(false); }
 
 openEditModal(product: any) {
+    const currentName = product.name || '';
+    const currentDescription = product.description || '';
     this.currentProduct = {
       ...product,
+      name: productEnglishName(product) || (hasArabic(currentName) ? '' : currentName),
+      nameAr: product.nameAr || (hasArabic(currentName) ? currentName : ''),
+      description: hasArabic(currentDescription) ? (product.descriptionAr ? currentDescription : '') : currentDescription,
+      descriptionAr: product.descriptionAr || (hasArabic(currentDescription) ? currentDescription : ''),
       categoryId: product.categoryId || (product.category ? product.category.id : 0)
     };
     this.isModalOpen.set(true);
@@ -574,7 +607,13 @@ deleteCat(category: any) {
 
 // 2. دالة تعديل القسم
 editCat(category: any) {
-  this.editCategoryData = { ...category };
+  this.editCategoryData = {
+    ...category,
+    nameAr: category.nameAr || (hasArabic(category.name) ? category.name : ''),
+    name: hasArabic(category.name) ? (category.nameAr || '') : category.name,
+    descriptionAr: category.descriptionAr || (hasArabic(category.description) ? category.description : ''),
+    description: hasArabic(category.description) ? (category.descriptionAr || '') : (category.description || '')
+  };
   // عرض الصورة الحالية في المعاينة
   this.editCategoryImagePreview = category.displayImage;
   this.editCategoryFile = null;
@@ -594,15 +633,17 @@ onEditCategoryFileSelected(event: any) {
 }
 
 confirmUpdateCategory() {
-  if (!this.editCategoryData.name) {
-    alert('اسم القسم مطلوب');
+  if (!this.editCategoryData.name || !this.editCategoryData.nameAr) {
+    alert('اسم القسم بالعربي والإنجليزي مطلوب');
     return;
   }
 
   const formData = new FormData();
   formData.append('Id', this.editCategoryData.id.toString());
   formData.append('Name', this.editCategoryData.name);
-  formData.append('Description', this.editCategoryData.description || 'لا يوجد وصف');
+  formData.append('NameAr', this.editCategoryData.nameAr);
+  formData.append('Description', this.editCategoryData.description || '');
+  formData.append('DescriptionAr', this.editCategoryData.descriptionAr || '');
 
   // نرسل الملف الجديد فقط إذا قام المستخدم بتغييره
   if (this.editCategoryFile) {
@@ -642,6 +683,28 @@ removeSelectedCategoryImg() {
   this.categoryImagePreview = null;
 }
 
+arabicName(product: any): string {
+  return productArabicName(product);
+}
 
+englishName(product: any): string {
+  return productEnglishName(product);
+}
+
+arabicDescription(product: any): string {
+  return productArabicDescription(product) || 'لا يوجد وصف';
+}
+
+arabicCategory(product: any): string {
+  return categoryArabicName(product);
+}
+
+private currentCountryId(): string {
+  try {
+    const saved = JSON.parse(localStorage.getItem('selected_country') || '{}');
+    if (saved?.id) return String(saved.id);
+  } catch {}
+  return '3';
+}
 
 }

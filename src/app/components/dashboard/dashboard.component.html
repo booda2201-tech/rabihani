@@ -21,6 +21,9 @@
       <a routerLink="/ads" routerLinkActive="active" class="nav-link">
         <i class="bi bi-bullseye"></i> <span>الاعلانات</span>
       </a>
+      <a routerLink="/promotions" routerLinkActive="active" class="nav-link">
+        <i class="bi bi-megaphone-fill"></i> <span>الدعاية</span>
+      </a>
       <a routerLink="/comp" routerLinkActive="active" class="nav-link">
         <i class="bi bi-building-fill"></i> <span>الشركات</span>
       </a>
@@ -73,6 +76,10 @@
   <div class="app-more-backdrop" (click)="closeMore()"></div>
   <div class="app-more-sheet" (click)="$event.stopPropagation()">
     <span class="app-more-handle"></span>
+    <a routerLink="/promotions" routerLinkActive="active" (click)="closeMore()">
+      <i class="bi bi-megaphone-fill"></i>
+      <span>الدعاية</span>
+    </a>
     <a routerLink="/comp" routerLinkActive="active" (click)="closeMore()">
       <i class="bi bi-building-fill"></i>
       <span>الشركات</span>

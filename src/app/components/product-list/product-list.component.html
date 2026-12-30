@@ -57,7 +57,7 @@
           </div>
 
             <div class="info-box">
-              <span class="label">{{ cat.name }}</span>
+              <span class="label">{{ cat.nameAr || cat.name }}</span>
               <span class="count">{{ cat.count || 0 }} منتج</span>
             </div>
           </div>
@@ -144,13 +144,16 @@
         <td class="product-cell">
           <div class="product-info-with-img">
             <img [src]="p.imageUrl || 'assets/placeholder-product.png'" class="table-product-img" alt="">
-            <strong>{{ p.name }}</strong>
+            <div class="bilingual-name">
+              <strong>{{ arabicName(p) }}</strong>
+              <small *ngIf="englishName(p)">{{ englishName(p) }}</small>
+            </div>
           </div>
         </td>
-        <td><span class="badge-cat">{{ p.categoryName }}</span></td>
+        <td><span class="badge-cat">{{ arabicCategory(p) }}</span></td>
         <td class="description-cell">
-          <div class="desc-truncate" [title]="p.description">
-            {{ p.description || 'لا يوجد وصف' }}
+          <div class="desc-truncate" [title]="arabicDescription(p)">
+            {{ arabicDescription(p) }}
           </div>
         </td>
         <td>
@@ -178,10 +181,11 @@
     <div class="card-header-flex">
       <img [src]="p.imageUrl || 'assets/placeholder-product.png'" class="mobile-product-img" alt="">
       <div class="name-section m-auto">
-        <span class="p-name">{{ p.name }}</span>
+        <span class="p-name">{{ arabicName(p) }}</span>
+        <small class="p-name-en" *ngIf="englishName(p)">{{ englishName(p) }}</small>
 
         <div class="p-description-mobile">
-          {{ p.description || 'لا يوجد وصف لهذا المنتج' }}
+          {{ arabicDescription(p) }}
         </div>
       </div>
     </div>
@@ -189,7 +193,7 @@
     <div class="card-data-grid">
       <div class="data-item">
         <span class="label">القسم</span>
-        <strong class="value">{{ p.categoryName }}</strong>
+        <strong class="value">{{ arabicCategory(p) }}</strong>
       </div>
       <div class="data-item border-right">
         <span class="label">السعر</span>
@@ -269,11 +273,17 @@
     <div class="modal-header"><h4>إضافة قسم جديد</h4></div>
 
     <div class="modal-body">
-      <label>اسم القسم:</label>
-      <input type="text" [(ngModel)]="newCategoryName" placeholder="أدخل اسم القسم..." class="form-control mb-3">
+      <label>اسم القسم بالعربي:</label>
+      <input type="text" [(ngModel)]="newCategoryNameAr" placeholder="أدخل اسم القسم بالعربي..." class="form-control mb-3">
 
-      <label>وصف القسم:</label>
-      <textarea [(ngModel)]="newCategoryDescription" placeholder="أدخل وصف القسم..." class="form-control mb-3"></textarea>
+      <label>Category name in English:</label>
+      <input type="text" [(ngModel)]="newCategoryName" placeholder="Enter category name..." class="form-control mb-3">
+
+      <label>وصف القسم بالعربي:</label>
+      <textarea [(ngModel)]="newCategoryDescriptionAr" placeholder="أدخل وصف القسم بالعربي..." class="form-control mb-3"></textarea>
+
+      <label>Category description in English:</label>
+      <textarea [(ngModel)]="newCategoryDescription" placeholder="Enter category description..." class="form-control mb-3"></textarea>
 
         <div class="upload-section">
           <label for="catImage" class="upload-label">
@@ -308,8 +318,23 @@
 
     <div class="modal-body">
       <div class="form-group mb-4">
-        <label>اسم القسم:</label>
-        <input type="text" [(ngModel)]="editCategoryData.name" class="form-control modern-input" placeholder="أدخل اسم القسم...">
+        <label>اسم القسم بالعربي:</label>
+        <input type="text" [(ngModel)]="editCategoryData.nameAr" class="form-control modern-input" placeholder="أدخل اسم القسم بالعربي...">
+      </div>
+
+      <div class="form-group mb-4">
+        <label>Category name in English:</label>
+        <input type="text" [(ngModel)]="editCategoryData.name" class="form-control modern-input" placeholder="Enter category name...">
+      </div>
+
+      <div class="form-group mb-4">
+        <label>وصف القسم بالعربي:</label>
+        <textarea [(ngModel)]="editCategoryData.descriptionAr" class="form-control modern-input" rows="2"></textarea>
+      </div>
+
+      <div class="form-group mb-4">
+        <label>Category description in English:</label>
+        <textarea [(ngModel)]="editCategoryData.description" class="form-control modern-input" rows="2"></textarea>
       </div>
 
       <div class="upload-section-modern">
@@ -340,14 +365,19 @@
 
     <div class="modal-body">
       <div class="input-row" style="display: flex; gap: 15px; margin-bottom: 15px;">
-        <div class="input-group" style="flex: 2;">
-          <label>اسم المنتج</label>
-          <input type="text" [(ngModel)]="newProduct.name" class="form-control" placeholder="مثال: آيفون 15">
+        <div class="input-group" style="flex: 1;">
+          <label>اسم المنتج بالعربي</label>
+          <input type="text" [(ngModel)]="newProduct.nameAr" class="form-control" placeholder="مثال: آيفون 15">
         </div>
         <div class="input-group" style="flex: 1;">
-          <label>السعر</label>
-          <input type="number" [(ngModel)]="newProduct.price" class="form-control" placeholder="0.00">
+          <label>Product name in English</label>
+          <input type="text" [(ngModel)]="newProduct.name" class="form-control" placeholder="Example: iPhone 15">
         </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom: 15px;">
+        <label>السعر</label>
+        <input type="number" [(ngModel)]="newProduct.price" class="form-control" placeholder="0.00">
       </div>
 
       <div class="input-group" style="margin-bottom: 15px;">
@@ -362,7 +392,12 @@
       </div>
 
       <div class="input-group" style="margin-bottom: 15px;">
-        <label>وصف المنتج</label>
+        <label>وصف المنتج بالعربي</label>
+        <textarea [(ngModel)]="newProduct.descriptionAr" class="form-control" rows="3"></textarea>
+      </div>
+
+      <div class="input-group" style="margin-bottom: 15px;">
+        <label>Description in English</label>
         <textarea [(ngModel)]="newProduct.description" class="form-control" rows="3"></textarea>
       </div>
 
@@ -393,26 +428,42 @@
     </div>
 
     <div class="modal-body-custom">
+      <div class="input-group-custom stacked-field">
+        <label>اسم المنتج بالعربي</label>
+        <input type="text" [(ngModel)]="currentProduct.nameAr" class="form-control">
+      </div>
+
+      <div class="input-group-custom stacked-field">
+        <label>Product name in English</label>
+        <input type="text" [(ngModel)]="currentProduct.name" class="form-control ltr-field" dir="ltr">
+      </div>
+
       <div class="input-row">
-        <div class="input-group-custom flex-2">
-          <label>اسم المنتج</label>
-          <input type="text" [(ngModel)]="currentProduct.name" class="form-control">
-        </div>
-        <div class="input-group-custom flex-1">
+        <div class="input-group-custom">
           <label>السعر</label>
           <input type="number" [(ngModel)]="currentProduct.price" class="form-control">
         </div>
+        <div class="input-group-custom">
+          <label>القسم</label>
+          <app-modern-select
+            [options]="editCategorySelectOptions"
+            [(ngModel)]="currentProduct.categoryId"
+            placeholder="اختر القسم..."
+            searchPlaceholder="ابحث عن قسم..."
+            [searchable]="true">
+          </app-modern-select>
+        </div>
       </div>
 
-      <div class="input-group-custom">
-        <label>القسم</label>
-        <app-modern-select
-          [options]="editCategorySelectOptions"
-          [(ngModel)]="currentProduct.categoryId"
-          placeholder="اختر القسم..."
-          searchPlaceholder="ابحث عن قسم..."
-          [searchable]="true">
-        </app-modern-select>
+      <div class="input-row">
+        <div class="input-group-custom">
+          <label>وصف المنتج بالعربي</label>
+          <textarea [(ngModel)]="currentProduct.descriptionAr" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="input-group-custom">
+          <label>Description in English</label>
+          <textarea [(ngModel)]="currentProduct.description" class="form-control ltr-field" dir="ltr" rows="3"></textarea>
+        </div>
       </div>
 
       <div class="upload-section-custom">

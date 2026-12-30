@@ -40,6 +40,7 @@
 
         <div class="card-main">
           <h5 class="product-name">{{ item.name }}</h5>
+          <small class="product-name-en" *ngIf="item.nameEn">{{ item.nameEn }}</small>
           <div class="company-chip" *ngIf="companyOf(item) as company">
             <img *ngIf="company.imageUrl" [src]="company.imageUrl" [alt]="company.name">
             <i *ngIf="!company.imageUrl" class="bi bi-building"></i>
@@ -111,25 +112,40 @@
 
     <form class="modal-form" (ngSubmit)="submitNewAuction()">
 
-          <div class="form-group product-picker" *ngIf="!isEditMode">
-            <label>ابحث عن المنتج</label>
-            <app-modern-select
-              [options]="productSelectOptions"
-              [ngModel]="newAuctionObj.productId"
-              (ngModelChange)="onProductSelected($event)"
-              [ngModelOptions]="{standalone: true}"
-              placeholder="ابحث عن المنتج..."
-              searchPlaceholder="اكتب اسم المنتج..."
-              [panelMinWidth]="360"
-              [searchable]="true">
-            </app-modern-select>
-            <input type="hidden"
-                    [(ngModel)]="newAuctionObj.productId"
-                    name="productId"
-                    required>
+          <div class="form-row split" *ngIf="!isEditMode">
+            <div class="form-group product-picker">
+              <label>ابحث عن المنتج</label>
+              <app-modern-select
+                [options]="productSelectOptions"
+                [ngModel]="newAuctionObj.productId"
+                (ngModelChange)="onProductSelected($event)"
+                [ngModelOptions]="{standalone: true}"
+                placeholder="ابحث عن المنتج..."
+                searchPlaceholder="اكتب اسم المنتج..."
+                [panelMinWidth]="280"
+                [searchable]="true">
+              </app-modern-select>
+              <input type="hidden"
+                      [(ngModel)]="newAuctionObj.productId"
+                      name="productId"
+                      required>
+            </div>
+
+            <div class="form-group">
+              <label>الشركة الشريكة</label>
+              <app-modern-select
+                [options]="companySelectOptions"
+                [(ngModel)]="newAuctionObj.companyId"
+                name="companyId"
+                placeholder="اختر الشركة..."
+                searchPlaceholder="ابحث عن شركة..."
+                [panelMinWidth]="280"
+                [searchable]="true">
+              </app-modern-select>
+            </div>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" *ngIf="isEditMode">
             <label>الشركة الشريكة</label>
             <app-modern-select
               [options]="companySelectOptions"
@@ -142,15 +158,29 @@
             </app-modern-select>
           </div>
 
-          <div class="form-group">
-            <label>اسم غرفة المزاد (Room Name)</label>
-            <input
-              type="text"
-              [(ngModel)]="newAuctionObj.name"
-              name="name"
-              placeholder="مثلاً: مزاد دراجة هوائية"
-              required
-            >
+          <div class="form-row split">
+            <div class="form-group">
+              <label>اسم المزاد بالعربي</label>
+              <input
+                type="text"
+                [(ngModel)]="newAuctionObj.nameAr"
+                name="nameAr"
+                placeholder="مثلاً: مزاد دراجة هوائية"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Auction name in English</label>
+              <input
+                type="text"
+                [(ngModel)]="newAuctionObj.name"
+                name="name"
+                placeholder="Example: Bike auction"
+                dir="ltr"
+                required
+              >
+            </div>
           </div>
 
       <div class="form-row split dates">

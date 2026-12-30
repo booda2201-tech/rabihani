@@ -85,6 +85,7 @@ export class CompanyAuctionRenewalService {
 
     await firstValueFrom(this.api.postAuction({
       roomName: String(room.name || room.product?.name || '').trim(),
+      roomNameAr: String(room.nameAr || room.product?.nameAr || room.name || room.product?.name || '').trim(),
       productId,
       startPoints: Number(room.startPoints) || 0,
       startTime: new Date(now).toISOString(),

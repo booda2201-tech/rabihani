@@ -1,71 +1,98 @@
-
-
-<main class="main-content container-fluid px-0 py-1">
-  <div class="d-flex justify-content-between align-items-center mb-5">
+<main class="countries-page" dir="rtl">
+  <header class="page-head">
     <div>
-      <h1 class="page-title">إدارة الدول</h1>
-      <p class="text-mauted small">إدارة قائمة الدول والعملات المتاحة في النظام</p>
+      <h1>إدارة الدول <small *ngIf="countries.length">{{ countries.length }}</small></h1>
+      <p>الدول المتاحة في التطبيق، وعملة كل دولة، وشركاتها ومزاداتها</p>
     </div>
-<button class="btn btn-add btn-add-responsive shadow-sm px-4 d-flex align-items-center gap-2" (click)="openModal('add')">
-  <i class="bi bi-plus-lg"></i>
-  <span class="btn-text">إضافة دولة جديدة</span>
-</button>
+    <button type="button" class="btn-add" (click)="openModal('add')" aria-label="إضافة دولة جديدة">
+      <i class="bi bi-plus-lg"></i>
+      <span>إضافة دولة جديدة</span>
+    </button>
+  </header>
+
+  <div class="state" *ngIf="isLoading">
+    <div class="spinner-border text-primary"></div>
   </div>
 
-  <div class="category-grid">
-    <div class="category-item shadow-sm" *ngFor="let cat of countries; let i = index">
-      <div class="cat-info">
-        <h3>{{cat.name}}</h3>
-        <span class="currency-badge"><i class="bi bi-cash"></i> {{cat.currency}}</span>
-      </div>
-      <div class="cat-actions d-flex gap-2">
-        <button class="btn-action edit" (click)="openModal('edit', cat)" title="تعديل">
-          <i class="bi bi-pencil-square"></i>
-        </button>
-        <button class="btn-action delete" (click)="deleteCategory(cat.id, cat.name)" title="حذف">
-          <i class="bi bi-trash3"></i>
-        </button>
-      </div>
-    </div>
+  <div class="state" *ngIf="!isLoading && loadFailed">
+    <i class="bi bi-wifi-off"></i>
+    <p>مقدرناش نجيب الدول من السيرفر.</p>
+    <button type="button" class="btn-retry" (click)="loadCountries()">حاول تاني</button>
   </div>
+
+  <div class="state" *ngIf="!isLoading && !loadFailed && !countries.length">
+    <i class="bi bi-globe"></i>
+    <p>لسه مفيش دول متضافة.</p>
+  </div>
+
+  <section class="country-grid" *ngIf="!isLoading && !loadFailed && countries.length">
+    <article class="country-card" *ngFor="let country of countries; trackBy: trackById">
+      <div class="card-head">
+        <span class="country-icon"><i class="bi bi-geo-alt-fill"></i></span>
+        <div class="country-names">
+          <h2>{{ country.name || 'من غير اسم' }}</h2>
+          <span *ngIf="country.nameEn && country.nameEn !== country.name" dir="ltr">{{ country.nameEn }}</span>
+          <span class="missing" *ngIf="!country.nameEn">الاسم الإنجليزي مش متسجل</span>
+        </div>
+        <span class="currency" *ngIf="country.currency">{{ country.currency }}</span>
+      </div>
+
+      <dl class="country-stats">
+        <div>
+          <dt>شركات</dt>
+          <dd>{{ country.companies ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>مزادات مباشرة</dt>
+          <dd [class.live]="country.liveAuctions">{{ country.liveAuctions ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>كل المزادات</dt>
+          <dd>{{ country.totalAuctions ?? '—' }}</dd>
+        </div>
+      </dl>
+
+      <div class="card-actions">
+        <button type="button" class="edit" (click)="openModal('edit', country)">
+          <i class="bi bi-pencil-square"></i> تعديل
+        </button>
+        <button type="button" class="delete" (click)="deleteCountry(country)">
+          <i class="bi bi-trash3"></i> حذف
+        </button>
+      </div>
+    </article>
+  </section>
 </main>
 
-<div class="custom-modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
-  <div class="custom-modal-content" (click)="$event.stopPropagation()">
-
-    <div class="mobile-drag-handle d-md-none"></div>
-
-    <div class="modal-header-luxury">
-      <h3>
-        {{ modalMode === 'add' ? 'إضافة دولة جديدة' : 'تعديل بيانات الدولة' }}
-        <i class="bi bi-geo-alt-fill me-2 text-primary"></i>
-      </h3>
-      <button class="btn-close-custom" (click)="closeModal()">
+<div class="country-overlay" dir="rtl" *ngIf="isModalOpen" (click)="closeModal()">
+  <form class="country-modal" (click)="$event.stopPropagation()" (ngSubmit)="saveCountry()">
+    <header>
+      <h3>{{ modalMode === 'add' ? 'إضافة دولة جديدة' : 'تعديل بيانات الدولة' }}</h3>
+      <button type="button" class="btn-close-modal" (click)="closeModal()" aria-label="إغلاق">
         <i class="bi bi-x-lg"></i>
       </button>
-    </div>
+    </header>
 
-    <div class="modal-body-luxury">
-      <div class="field-wrapper mb-4">
-        <label class="form-label">اسم الدولة</label>
-        <div class="input-wrapper">
-          <input type="text" class="form-input-luxury" [(ngModel)]="catNameModel" placeholder="مثال: المملكة العربية السعودية">
-        </div>
-      </div>
+    <label>
+      <span>الاسم بالعربي</span>
+      <input type="text" name="nameAr" [(ngModel)]="form.nameAr" placeholder="مثال: السعودية">
+    </label>
+    <label>
+      <span>الاسم بالإنجليزي <em>(اختياري)</em></span>
+      <input type="text" name="nameEn" dir="ltr" [(ngModel)]="form.nameEn" placeholder="Saudi Arabia">
+    </label>
+    <label>
+      <span>العملة</span>
+      <input type="text" name="currency" [(ngModel)]="form.currency" placeholder="مثال: SAR">
+    </label>
 
-      <div class="field-wrapper">
-        <label class="form-label">رمز العملة</label>
-        <div class="input-wrapper">
-          <input type="text" class="form-input-luxury" [(ngModel)]="catCurrencyModel" placeholder="مثال: SAR">
-        </div>
-      </div>
-    </div>
+    <p class="form-error" *ngIf="formError" role="alert">{{ formError }}</p>
 
-    <div class="modal-footer-luxury">
-      <button class="btn-cancel-luxury" (click)="closeModal()">إلغاء</button>
-      <button class="btn-save-luxury shadow-sm" (click)="saveCategory()" [disabled]="!catNameModel">
-        {{ modalMode === 'add' ? 'إضافة الآن' : 'حفظ التعديلات' }}
+    <footer>
+      <button type="button" class="btn-cancel" (click)="closeModal()">إلغاء</button>
+      <button type="submit" class="btn-save" [disabled]="isSaving">
+        {{ isSaving ? 'جاري الحفظ...' : (modalMode === 'add' ? 'إضافة الدولة' : 'حفظ التعديلات') }}
       </button>
-    </div>
-  </div>
+    </footer>
+  </form>
 </div>
